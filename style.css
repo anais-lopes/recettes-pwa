@@ -1,0 +1,47 @@
+:root { --fond:#FAF2EA; --texte:#36241A; --rouille:#A4481D; --beige:#F2E3D5; --carte:#FFFCF7; --ligne:#E3D2BF; --peche:#F3D9C8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fond); color: var(--texte); font-family: -apple-system, system-ui, 'Segoe UI', sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; }
+h1 { margin: 0; font-size: 30px; color: var(--rouille); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.groupe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.bouton { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 22px; font-weight: 700; }
+.principal { background: var(--rouille); color: #fff; }
+.doux { background: var(--beige); }
+#recherche { width: 100%; height: 48px; margin: 14px 0; padding: 0 18px; border: 1px solid var(--ligne); border-radius: 24px; background: #fff; font-size: 16px; }
+.etat { padding: 10px 14px; border-radius: 8px; background: var(--peche); }
+.rubriques { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; }
+.etiquette { flex: none; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 18px; background: var(--beige); font-weight: 500; }
+button.etiquette.actif { background: var(--rouille); color: #fff; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.carte { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--ligne); border-radius: 14px; overflow: hidden; background: var(--carte); text-align: left; }
+.photo { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; background: #D9C3A5; overflow: hidden; border-radius: 8px; }
+.carte .photo { border-radius: 0; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo img.mini { inset: auto; top: 8px; right: 8px; width: 34px; height: 34px; object-fit: contain; }
+.corps { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
+.titre { font-family: Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.25; }
+.infos { margin: 8px 0; font-weight: 700; }
+.corps .infos { margin: 0; font-size: 14px; font-weight: 400; }
+.grand { margin: 16px 0 8px; font-size: 38px; }
+.colonnes { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+.ingredients { margin-top: 16px; padding: 2px 20px 8px; border-radius: 8px; background: var(--beige); line-height: 1.7; }
+.ingredients ul { padding-left: 20px; }
+.etapes { list-style: none; padding: 0; margin: 0; counter-reset: etape; }
+.etapes li { counter-increment: etape; display: flex; gap: 14px; margin-bottom: 12px; padding: 16px; border-radius: 8px; background: var(--carte); border: 1px solid var(--ligne); line-height: 1.5; font-size: 17px; }
+.etapes li::before { content: counter(etape); flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--rouille); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.note { margin: 12px 0 20px; padding: 12px 18px; border-left: 6px solid var(--rouille); border-radius: 8px; background: var(--peche); }
+.note h2 { margin: 0 0 6px; font-size: 18px; }
+.note p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+dialog { width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 12px; background: var(--carte); color: var(--texte); }
+dialog::backdrop { background: rgba(54, 36, 26, .5); }
+label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-weight: 700; }
+label input, label select { padding: 10px 14px; border: 1px solid var(--ligne); border-radius: 8px; background: #fff; font-weight: 400; }
+.aide { font-size: 14px; line-height: 1.5; }
+@media (max-width: 760px) { main { padding: 12px; } .colonnes { grid-template-columns: 1fr; } .grand { font-size: 30px; } }

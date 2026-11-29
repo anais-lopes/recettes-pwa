@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A4481D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recettes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Mes recettes</title>
+</head>
+<body>
+<main id="accueil">
+  <header class="haut">
+    <h1>Mes Recettes</h1>
+    <button id="btn-reglages" class="bouton doux" type="button">Réglages</button>
+  </header>
+  <input id="recherche" type="search" placeholder="Rechercher une recette…" aria-label="Rechercher une recette">
+  <p id="etat" class="etat" role="status" hidden></p>
+  <nav id="rubriques" class="rubriques" aria-label="Rubriques"></nav>
+  <div id="cartes" class="cartes"></div>
+  <p id="vide" class="etat" hidden>Aucune recette à afficher.</p>
+</main>
+
+<main id="recette" hidden>
+  <button id="retour" class="bouton doux" type="button">Accueil</button>
+  <h1 id="nom" class="grand"></h1>
+  <div id="etiquettes" class="rubriques"></div>
+  <p id="infos" class="infos"></p>
+  <section id="bloc-note" class="note" hidden><h2>Mes notes</h2><p id="note"></p></section>
+  <div class="colonnes">
+    <aside>
+      <div id="photo" class="photo"></div>
+      <section class="ingredients"><h2>Ingrédients</h2><ul id="ingredients"></ul></section>
+    </aside>
+    <section><h2>Préparation</h2><ol id="etapes" class="etapes"></ol></section>
+  </div>
+</main>
+
+<dialog id="reglages">
+  <h2>Réglages</h2>
+  <label>Adresse de la source <input id="r-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+  <label>Jeton secret <input id="r-jeton" type="password" autocomplete="off"></label>
+  <label>Photos gardées sur l'appareil
+    <select id="r-photos">
+      <option value="toutes">Toutes les recettes</option>
+      <option value="favoris">Favoris seulement</option>
+      <option value="aucune">Aucune</option>
+    </select>
+  </label>
+  <p id="r-info" class="aide"></p>
+  <div class="groupe">
+    <button id="r-sync" class="bouton principal" type="button">Enregistrer et synchroniser</button>
+    <button id="r-vider" class="bouton doux" type="button">Vider les photos</button>
+    <button id="r-fermer" class="bouton doux" type="button">Fermer</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
