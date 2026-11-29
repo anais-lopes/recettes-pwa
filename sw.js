@@ -1,19 +1,85 @@
-// Change ce numéro à chaque fois que tu modifies un fichier de l'appli, pour que les appareils se mettent à jour.
-const VERSION = 'recettes-v1';
-const FICHIERS = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'apple-touch-icon.png'];
+// Service worker : garde l'INTERFACE sur l'appareil pour qu'elle s'ouvre sans réseau.
+// Les recettes et les photos sont dans IndexedDB (voir app.js).
+// IMPORTANT : à chaque modification d'un fichier du dépôt, augmente ce numéro.
+const VERSION = 'v1';
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+const PREFIXE = 'mes-recettes-';
+const CACHE = PREFIXE + VERSION;
+const CACHE_POLICES = PREFIXE + 'polices';
+const FEUILLE_POLICES = 'https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Young+Serif&display=swap';
+
+// Adresses relatives : fonctionne dans un sous-dossier de GitHub Pages.
+const FICHIERS = [
+  './', './index.html', './style.css', './app.js', './manifest.webmanifest',
+  './icon.svg', './favicon-32.png', './apple-touch-icon.png',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png'
+];
+
+// Les polices sont mises de côté dès l'installation (sans bloquer si elles échouent).
+async function garderPolices() {
+  try {
+    const cache = await caches.open(CACHE_POLICES);
+    const reponse = await fetch(FEUILLE_POLICES, { mode: 'cors' });
+    if (!reponse.ok) return;
+    await cache.put(FEUILLE_POLICES, reponse.clone());
+    const adresses = (await reponse.text()).match(/https:\/\/fonts\.gstatic\.com\/[^)'"]+/g) || [];
+    await Promise.all(adresses.map((a) => cache.add(a).catch(() => {})));
+  } catch (e) {
+    console.warn('Polices non gardées : ' + e.message);
+  }
+}
+
+self.addEventListener('install', (evenement) => {
+  evenement.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })));
+    await garderPolices();
+  })());
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((noms) => Promise.all(noms.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
-    .then(() => self.clients.claim()));
+self.addEventListener('activate', (evenement) => {
+  evenement.waitUntil((async () => {
+    const noms = await caches.keys();
+    // On ne touche qu'aux caches de cette appli.
+    await Promise.all(noms
+      .filter((n) => n.startsWith(PREFIXE) && n !== CACHE && n !== CACHE_POLICES)
+      .map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
 });
 
-// Seuls les fichiers de l'appli passent par le cache ; les demandes vers la source de données, jamais.
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+// La page demande d'activer la nouvelle version (bouton « Mettre à jour »).
+self.addEventListener('message', (evenement) => {
+  if (evenement.data === 'activer') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (evenement) => {
+  const demande = evenement.request;
+  if (demande.method !== 'GET') return; // les demandes à la source passent directement
+  const adresse = new URL(demande.url);
+
+  if (adresse.hostname === 'fonts.googleapis.com' || adresse.hostname === 'fonts.gstatic.com') {
+    evenement.respondWith((async () => {
+      const cache = await caches.open(CACHE_POLICES);
+      const gardee = await cache.match(demande, { ignoreVary: true });
+      if (gardee) return gardee;
+      const reponse = await fetch(demande);
+      if (reponse.ok) cache.put(demande, reponse.clone());
+      return reponse;
+    })());
+    return;
+  }
+
+  if (adresse.origin !== self.location.origin) return;
+  evenement.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const gardee = await cache.match(demande, { ignoreSearch: true });
+    if (gardee) return gardee;
+    try {
+      return await fetch(demande);
+    } catch (e) {
+      if (demande.mode === 'navigate') return cache.match('./index.html');
+      throw e;
+    }
+  })());
 });

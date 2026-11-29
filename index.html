@@ -1,63 +1,233 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#A4481D">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Recettes">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
-<title>Mes recettes</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Mes recettes</title>
+
+  <!-- Installation et icônes -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#26402F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Recettes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Young+Serif&display=swap" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="accueil">
-  <header class="haut">
-    <h1>Mes Recettes</h1>
-    <button id="btn-reglages" class="bouton doux" type="button">Réglages</button>
-  </header>
-  <input id="recherche" type="search" placeholder="Rechercher une recette…" aria-label="Rechercher une recette">
-  <p id="etat" class="etat" role="status" hidden></p>
-  <nav id="rubriques" class="rubriques" aria-label="Rubriques"></nav>
-  <div id="cartes" class="cartes"></div>
-  <p id="vide" class="etat" hidden>Aucune recette à afficher.</p>
-</main>
 
-<main id="recette" hidden>
-  <button id="retour" class="bouton doux" type="button">Accueil</button>
-  <h1 id="nom" class="grand"></h1>
-  <div id="etiquettes" class="rubriques"></div>
-  <p id="infos" class="infos"></p>
-  <section id="bloc-note" class="note" hidden><h2>Mes notes</h2><p id="note"></p></section>
-  <div class="colonnes">
-    <aside>
-      <div id="photo" class="photo"></div>
-      <section class="ingredients"><h2>Ingrédients</h2><ul id="ingredients"></ul></section>
-    </aside>
-    <section><h2>Préparation</h2><ol id="etapes" class="etapes"></ol></section>
-  </div>
-</main>
+  <p id="bandeau-maj" class="bandeau" hidden>Une nouvelle version est prête. <button id="btn-maj" type="button" class="bouton principal">Mettre à jour</button></p>
 
-<dialog id="reglages">
-  <h2>Réglages</h2>
-  <label>Adresse de la source <input id="r-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-  <label>Jeton secret <input id="r-jeton" type="password" autocomplete="off"></label>
-  <label>Photos gardées sur l'appareil
-    <select id="r-photos">
-      <option value="toutes">Toutes les recettes</option>
-      <option value="favoris">Favoris seulement</option>
-      <option value="aucune">Aucune</option>
-    </select>
-  </label>
-  <p id="r-info" class="aide"></p>
-  <div class="groupe">
-    <button id="r-sync" class="bouton principal" type="button">Enregistrer et synchroniser</button>
-    <button id="r-vider" class="bouton doux" type="button">Vider les photos</button>
-    <button id="r-fermer" class="bouton doux" type="button">Fermer</button>
-  </div>
-</dialog>
+  <!-- Écran 1 : accueil -->
+  <main id="ecran-accueil">
+    <header class="barre-haut">
+      <div class="logo">
+        <img id="image-logo" class="image-logo" src="icon.svg" alt="">
+        <h1>Mes recettes</h1>
+      </div>
+      <nav class="barre-liens">
+        <button id="btn-accueil" type="button" class="lien-nav">Accueil</button>
+        <div class="zone-menu">
+          <button id="btn-menu" type="button" class="lien-nav" aria-expanded="false">Rubriques ▾</button>
+          <div id="menu" class="menu" hidden></div>
+        </div>
+        <button id="btn-utile" type="button" class="lien-nav">Utile</button>
+        <button id="btn-minuteur" type="button" class="lien-nav">Minuteur / Chrono</button>
+        <button id="btn-reglages" type="button" class="lien-nav">Réglages</button>
+      </nav>
+    </header>
 
-<script src="app.js"></script>
+    <div class="corps-accueil">
+      <p id="etat-sync" class="etat-sync" role="status" hidden></p>
+      <div class="bulle-recherche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input id="recherche" type="search" placeholder="Rechercher une recette" aria-label="Rechercher une recette" autocomplete="off">
+      </div>
+      <div class="titre-orne"><h2>Rubriques</h2></div>
+      <div id="ovales"></div>
+      <div class="titre-orne"><h2 id="titre-liste"></h2></div>
+      <button id="btn-retirer" type="button" class="bouton doux" hidden>★ Retirer des rubriques favorites</button>
+      <div id="cartes" class="cartes"></div>
+      <p id="vide" class="vide" hidden></p>
+    </div>
+  </main>
+
+  <!-- Écran 2 : une recette -->
+  <main id="ecran-recette" hidden>
+    <header class="barre">
+      <button type="button" class="bouton doux retour">Accueil</button>
+      <button id="btn-exporter" type="button" class="bouton principal">Exporter (PDF / image)</button>
+    </header>
+
+    <div class="entete-recette">
+      <div>
+        <p id="sous-rubrique-recette" class="sous-rubrique"></p>
+        <h1 id="nom-recette" class="grand-titre"></h1>
+        <div id="etiquettes" class="groupe"></div>
+      </div>
+      <div id="smiley" class="smiley" hidden></div>
+    </div>
+
+    <p id="dates" class="dates"></p>
+    <section id="bloc-note" class="note" aria-label="Mes notes" hidden>
+      <h2>Mes notes</h2>
+      <p id="note-texte"></p>
+    </section>
+
+    <div class="colonnes">
+      <aside>
+        <div class="carte">
+          <div id="photo-recette" class="photo"></div>
+          <p id="infos" class="infos"></p>
+        </div>
+        <section class="ingredients">
+          <h2>Ingrédients</h2>
+          <ul id="liste-ingredients"></ul>
+        </section>
+      </aside>
+      <section>
+        <h2>Préparation</h2>
+        <p id="message-recette" class="message" role="status" hidden></p>
+        <ol id="liste-etapes" class="etapes"></ol>
+      </section>
+    </div>
+  </main>
+
+  <!-- Écran 3 : outils utiles -->
+  <main id="ecran-utile" hidden>
+    <header class="barre"><button type="button" class="bouton doux retour">Accueil</button></header>
+    <h1>Utile</h1>
+
+    <section class="outil">
+      <h2>Convertisseur de mesures</h2>
+      <div class="trois">
+        <label>Quantité <input id="u-valeur" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+        <label>De <select id="u-de"></select></label>
+        <label>Vers <select id="u-vers"></select></label>
+      </div>
+      <label>Ingrédient (pour passer d'un volume à un poids) <select id="u-ingredient"></select></label>
+      <p id="u-resultat" class="resultat" role="status"></p>
+      <p id="u-note" class="aide"></p>
+    </section>
+
+    <section class="outil">
+      <h2>Température du four</h2>
+      <div class="deux">
+        <label>Valeur <input id="f4-valeur" type="text" inputmode="decimal" value="180" autocomplete="off"></label>
+        <label>Unité
+          <select id="f4-unite">
+            <option value="c">°C</option>
+            <option value="f">°F</option>
+            <option value="th">Thermostat</option>
+          </select>
+        </label>
+      </div>
+      <p id="f4-resultat" class="resultat" role="status"></p>
+      <div id="f4-table" class="table-four"></div>
+    </section>
+
+    <section class="outil">
+      <h2>Équivalences utiles</h2>
+      <ul id="u-equiv"></ul>
+      <p class="aide">Tasse américaine = 240 ml (la tasse australienne vaut 250 ml). Les poids par tasse sont des moyennes.</p>
+    </section>
+  </main>
+
+  <!-- Écran 4 : minuteurs et chronomètres -->
+  <main id="ecran-minuteur" hidden>
+    <header class="barre"><button type="button" class="bouton doux retour">Accueil</button></header>
+    <h1>Minuteur et chronomètre</h1>
+
+    <section class="outil">
+      <h2>Minuteurs</h2>
+      <div class="quatre">
+        <label>Heures <input id="mn-h" type="text" inputmode="numeric" value="0" autocomplete="off"></label>
+        <label>Minutes <input id="mn-m" type="text" inputmode="numeric" value="10" autocomplete="off"></label>
+        <label>Secondes <input id="mn-s" type="text" inputmode="numeric" value="0" autocomplete="off"></label>
+        <label>Nom (facultatif) <input id="mn-nom" type="text" maxlength="40" placeholder="Ex. : pâtes" autocomplete="off"></label>
+      </div>
+      <div class="groupe">
+        <button id="mn-ajouter" type="button" class="bouton principal">+ Ajouter un minuteur</button>
+        <button id="mn-test" type="button" class="bouton doux">Tester le son</button>
+      </div>
+      <div id="mn-liste" class="instruments" data-vide="Aucun minuteur pour le moment."></div>
+    </section>
+
+    <section class="outil">
+      <h2>Chronomètres</h2>
+      <label>Nom (facultatif) <input id="ch-nom" type="text" maxlength="40" placeholder="Ex. : pâte à lever" autocomplete="off"></label>
+      <button id="ch-ajouter" type="button" class="bouton principal">+ Ajouter un chronomètre</button>
+      <div id="ch-liste" class="instruments" data-vide="Aucun chronomètre pour le moment."></div>
+    </section>
+  </main>
+
+  <!-- Écran 5 : réglages -->
+  <main id="ecran-reglages" hidden>
+    <header class="barre"><button type="button" class="bouton doux retour">Accueil</button></header>
+    <div class="panneau">
+      <h1>Réglages</h1>
+
+      <section class="outil">
+        <h2>Source des recettes</h2>
+        <label>Adresse de la source <input id="r-adresse" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>Jeton secret <input id="r-jeton" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button id="r-enregistrer" type="button" class="bouton principal">Enregistrer et synchroniser</button>
+        <p id="r-message" class="message" role="status" hidden></p>
+      </section>
+
+      <section class="outil">
+        <h2>Photos gardées sur cet appareil</h2>
+        <label>Mode
+          <select id="r-photos">
+            <option value="toutes">Toutes les photos</option>
+            <option value="favoris">Seulement les recettes favorites</option>
+            <option value="aucune">Aucune photo</option>
+          </select>
+        </label>
+        <p class="aide">Les photos sont réduites à 600 px. Fais la première synchronisation en Wi-Fi. Choisir un mode plus restreint efface les photos en trop.</p>
+      </section>
+
+      <section class="outil">
+        <h2>Synchronisation et espace</h2>
+        <p id="r-bilan"></p>
+        <p id="r-etat" class="aide" role="status"></p>
+        <div class="groupe">
+          <button id="r-sync" type="button" class="bouton contour">Synchroniser maintenant</button>
+          <button id="r-arreter" type="button" class="bouton doux">Arrêter</button>
+          <button id="r-vider" type="button" class="bouton danger-plein">Vider les données de l'appareil</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Fenêtre : export -->
+  <dialog id="fenetre-export">
+    <h2>Exporter la recette</h2>
+    <label id="export-ligne-note" class="option-note"><input id="export-note" type="checkbox" checked> Inclure ma note</label>
+    <div class="groupe">
+      <button id="export-pdf" type="button" class="bouton contour">Préparer un PDF</button>
+      <button id="export-image" type="button" class="bouton contour">Préparer une image</button>
+    </div>
+    <p id="export-message" class="aide" role="status"></p>
+    <div id="export-resultat" hidden>
+      <img id="export-apercu" alt="Aperçu de l'export">
+      <div class="groupe">
+        <button id="export-partager" type="button" class="bouton principal">Partager / Enregistrer</button>
+        <button id="export-telecharger" type="button" class="bouton contour">Télécharger</button>
+      </div>
+    </div>
+    <div class="barre fin"><button id="export-fermer" type="button" class="bouton doux">Fermer</button></div>
+  </dialog>
+
+  <noscript>Cette application a besoin de JavaScript.</noscript>
+  <script src="app.js"></script>
 </body>
 </html>
