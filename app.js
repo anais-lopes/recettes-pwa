@@ -329,7 +329,6 @@ function dessinerAccueil() {
   $('btn-retirer').hidden = Boolean(recherche) || !epinglees().includes(selection);
   $('btn-accueil').classList.toggle('actif', selection === 'Toutes' && !recherche);
   $('btn-menu').classList.toggle('actif', selection !== 'Toutes' && !epinglees().includes(selection));
-  $('image-logo').src = IMAGES.logo || 'icon.svg';
 }
 
 // ---------- 7. Page recette ----------

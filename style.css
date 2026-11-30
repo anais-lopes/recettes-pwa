@@ -52,7 +52,7 @@ main#ecran-accueil { max-width: none; padding: 0; }
 .barre-haut { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; max-width: 1240px; margin: 0 auto; padding: 16px 32px; border-bottom: 1px solid var(--ligne); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; }
 .logo h1 { margin: 0; font-size: 28px; white-space: nowrap; }
-.image-logo { display: block; height: 56px; width: auto; max-width: 220px; object-fit: contain; border-radius: 12px; }
+.image-logo { display: block; height: 72px; width: auto; max-width: 220px; object-fit: contain; border-radius: 12px; }
 .barre-liens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lien-nav { min-height: 44px; padding: 8px 14px; border: 1.5px solid transparent; border-radius: 22px; background: transparent; color: var(--vert); }
 .lien-nav:hover { background: var(--beige); }
@@ -181,7 +181,7 @@ label.option-note input { width: auto; min-height: 0; }
   main { padding: 16px; border-radius: 16px; }
   .barre-haut { justify-content: center; padding: 14px 12px; }
   .logo { width: 100%; margin: 0; justify-content: center; }
-  .image-logo { height: 44px; }
+  .image-logo { height: 60px; }
   .barre-liens { justify-content: center; gap: 2px; }
   .lien-nav { padding: 8px 10px; font-size: 15px; }
   /* Sur téléphone, le menu prend toute la largeur de la barre. */

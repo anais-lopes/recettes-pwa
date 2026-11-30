@@ -11,7 +11,7 @@ const FEUILLE_POLICES = 'https://fonts.googleapis.com/css2?family=Newsreader:ops
 // Adresses relatives : fonctionne dans un sous-dossier de GitHub Pages.
 const FICHIERS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './icon.svg', './favicon-32.png', './apple-touch-icon.png',
+  './logo.png', './favicon-32.png', './apple-touch-icon.png',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png'
 ];
 
