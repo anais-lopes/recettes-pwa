@@ -91,6 +91,11 @@ main#ecran-accueil { max-width: none; padding: 0; }
 .tuile.actif { background: var(--sauge); border-color: var(--vert); }
 .icone-rubrique { width: 44px; height: 44px; object-fit: contain; }
 
+/* ---------- Menu « Trier par » ---------- */
+.barre-tri { display: flex; justify-content: flex-end; margin: -4px 0 16px; }
+.barre-tri label { flex-direction: row; align-items: center; gap: 10px; max-width: 100%; margin: 0; font-weight: 500; }
+.barre-tri select { width: auto; min-height: 44px; border-radius: 22px; border-color: var(--ligne); }
+
 /* ---------- Cartes ---------- */
 .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
 .carte { overflow: hidden; background: var(--carte); border: 1px solid var(--ligne); border-radius: 14px; box-shadow: 0 3px 12px rgba(38,64,47,.08); }
@@ -197,6 +202,7 @@ label.option-note input { width: auto; min-height: 0; }
   #ovales { gap: 10px; }
   .tuile { width: calc(50% - 5px); font-size: 15px; }
   .icone-rubrique { width: 34px; height: 34px; }
+  .barre-tri { justify-content: center; }
   .colonnes { grid-template-columns: 1fr; }
   .grand-titre { font-size: 38px; }
   .ingredients, .etapes li, .infos, #note-texte { font-size: 18px; }

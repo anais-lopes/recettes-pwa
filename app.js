@@ -173,21 +173,48 @@ function decouperNom(complet) {
 }
 
 // ---------- 6. Accueil ----------
+// Tri des rubriques, des favoris et de la recherche (comme dans ton appli Apps Script).
+// « Dernières recettes consultées » n'est pas concernée.
+const parNomAZ = (a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true, sensitivity: 'base' });
+const comparerDates = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const dateAjout = (r) => r.ajout || '';
+const dateModif = (r) => r.modif || dateAjout(r);
+const rangConsultation = (r) => {
+  const i = preferences.historique.indexOf(r.id);
+  return i === -1 ? 1e9 : i;
+};
+
+// [clé, texte du menu, comparaison]. À égalité, on classe de A à Z.
+const TRIS = [
+  ['consultees', 'Consultées récemment', (a, b) => rangConsultation(a) - rangConsultation(b)],
+  ['az', 'Nom : A → Z', parNomAZ],
+  ['za', 'Nom : Z → A', (a, b) => parNomAZ(b, a)],
+  ['ajout-recent', 'Ajout : plus récentes d’abord', (a, b) => comparerDates(dateAjout(b), dateAjout(a))],
+  ['ajout-ancien', 'Ajout : plus anciennes d’abord', (a, b) => comparerDates(dateAjout(a), dateAjout(b))],
+  ['modif', 'Modifiées récemment', (a, b) => comparerDates(dateModif(b), dateModif(a))]
+];
+
+const triChoisi = () => TRIS.find(([cle]) => cle === preferences.tri) || TRIS[0];
+
+function trier(liste) {
+  const comparer = triChoisi()[2];
+  return [...liste].sort((a, b) => comparer(a, b) || parNomAZ(a, b));
+}
+
 function recettesAffichees() {
   const mots = simplifier($('recherche').value).split(/\s+/).filter(Boolean);
-  const rang = new Map(preferences.historique.map((id, i) => [id, i]));
-  const triees = [...RECETTES].sort((a, b) =>
-    (rang.has(a.id) ? rang.get(a.id) : 1e9) - (rang.has(b.id) ? rang.get(b.id) : 1e9) ||
-    a.nom.localeCompare(b.nom, 'fr'));
   if (mots.length) {
-    return triees.filter((r) => {
+    // On trie AVANT de limiter le nombre de résultats.
+    return trier(RECETTES.filter((r) => {
       const nom = simplifier(r.nom);
       return mots.every((mot) => nom.includes(mot));
-    }).slice(0, 60);
+    })).slice(0, 60);
   }
-  if (selection === 'Toutes') return triees.slice(0, 12);
-  if (selection === 'Favoris') return triees.filter((r) => r.favori);
-  return triees.filter((r) => r.rubriques.includes(selection));
+  if (selection === 'Toutes') {
+    return [...RECETTES].sort((a, b) => rangConsultation(a) - rangConsultation(b) || parNomAZ(a, b)).slice(0, 12);
+  }
+  if (selection === 'Favoris') return trier(RECETTES.filter((r) => r.favori));
+  return trier(RECETTES.filter((r) => r.rubriques.includes(selection)));
 }
 
 function choisir(rubrique) {
@@ -289,6 +316,8 @@ const observateur = 'IntersectionObserver' in window
 
 function dessinerCartes() {
   if (observateur) observateur.disconnect();
+  // Le menu est caché sur « Dernières recettes consultées ».
+  $('barre-tri').hidden = selection === 'Toutes' && !$('recherche').value.trim();
   const liste = recettesAffichees();
   const cartes = liste.map((recette) => {
     const carte = creerBouton('carte', '', () => ouvrirRecette(recette));
@@ -1261,6 +1290,11 @@ function brancher() {
     choisir('Toutes');
   });
   $('recherche').addEventListener('input', dessinerAccueil);
+  $('tri').addEventListener('change', () => {
+    preferences.tri = $('tri').value;
+    sauverPreferences();
+    dessinerCartes();
+  });
   clic('btn-utile', () => afficherEcran('utile'));
   clic('btn-minuteur', () => afficherEcran('minuteur'));
   clic('btn-reglages', ouvrirReglages);
@@ -1318,6 +1352,12 @@ async function demarrer() {
     IMAGES = images ? images.images : {};
     const liste = await lire('divers', 'liste');
     if (liste) appliquerListe(liste);
+    $('tri').replaceChildren(...TRIS.map(([cle, nom]) => {
+      const option = creer('option', '', nom);
+      option.value = cle;
+      return option;
+    }));
+    $('tri').value = triChoisi()[0];
   } catch (e) {
     etatSync('Stockage de l’appareil indisponible (navigation privée ?) : ' + e.message);
     return;
