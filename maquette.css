@@ -151,3 +151,59 @@ body.mq .mq-minuteur #btn-minuteur { margin-top: 10px; }
   .mq-c-tete h2 { font-size: 18px; }
   .mq-c-temps { font-size: 19px; }
 }
+/* ===== Retouches du 1er décembre : à garder tout à la fin ===== */
+/* Menu latéral masqué sur une recette */
+body.mq[data-ecran="recette"] { padding-left: 0; }
+body.mq[data-ecran="recette"] #mq-menu { display: none; }
+body.mq[data-ecran="recette"] #mq-alerte { bottom: 16px; }
+
+/* Boutons du haut toujours au-dessus, jamais recouverts par la photo */
+body.mq #ecran-recette > .barre { position: relative; z-index: 6; margin: 0 0 16px; }
+body.mq #ecran-recette { padding-top: max(14px, env(safe-area-inset-top)); }
+
+/* Nom, note et actions à gauche, photo à droite, puis la recette sur toute la largeur */
+body.mq .mq-fiche.mq-v2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px 24px; }
+body.mq .mq-v2 > .mq-col-texte { display: block; }
+body.mq .mq-v2 > .mq-col-photo { order: 0; }
+body.mq .mq-v2 .entete-recette { margin: 0; }
+body.mq .mq-v2 .grand-titre { margin: 0 0 6px; font-size: 34px; }
+body.mq .mq-v2 .grand-smiley { width: 52px; height: 52px; }
+body.mq .mq-v2 .dates { margin: 6px 0; }
+body.mq .mq-v2 .note { margin: 6px 0; padding: 6px 14px; max-height: 90px; overflow-y: auto; }
+body.mq .mq-v2 .note h2 { margin: 0; font-size: 17px; }
+body.mq .mq-v2 .note p { margin: 2px 0; }
+body.mq .mq-v2 .carte { border-radius: 18px; }
+body.mq .mq-v2 .carte .photo { position: relative; overflow: hidden; width: 100%; height: clamp(150px, 25vh, 230px); aspect-ratio: auto; }
+body.mq .mq-v2 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+body.mq .mq-v2 .infos { padding: 8px 12px; font-size: 16px; }
+
+/* Cuisiner et minuteur côte à côte, en format réduit */
+.mq-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 8px; }
+body.mq .mq-actions #mq-cuisiner { width: auto; min-height: 48px; margin: 0; padding: 8px 20px; font-size: 18px; }
+body.mq .mq-actions .mq-minuteur { flex: 1 1 300px; margin: 0; padding: 6px 10px; }
+body.mq .mq-actions .mq-minuteur-saisie strong { font-size: 17px; }
+body.mq .mq-actions .mq-minuteur-saisie input { width: 56px; min-height: 44px; }
+body.mq .mq-actions .bouton { min-height: 44px; padding: 6px 16px; }
+body.mq .mq-actions #btn-minuteur { margin-top: 6px; min-height: 38px; font-size: 14px; }
+
+/* Ingrédients et préparation visibles ensemble */
+.mq-lecture { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0 24px; align-items: start; border-top: 1px solid var(--ligne); padding-top: 10px; }
+.mq-lecture > .message { grid-column: 1 / -1; }
+body.mq .mq-lecture .ingredients h2, body.mq .mq-lecture .mq-preparation > h2 { display: block; margin: 0 0 8px; font-size: 23px; }
+body.mq .mq-lecture .ingredients ul { margin: 0; padding-left: 18px; }
+body.mq .mq-lecture .ingredients, body.mq .mq-lecture .etapes li { font-size: 17px; line-height: 1.4; }
+body.mq .mq-lecture .etapes li { gap: 10px; margin-bottom: 6px; padding: 8px 10px; }
+body.mq .mq-lecture .etapes li::before { width: 26px; height: 26px; font-size: 15px; }
+
+/* Mode cuisine : étapes simplement numérotées */
+.mq-c-liste { margin: 0; padding-left: 28px; }
+.mq-c-liste li { margin-bottom: 18px; padding-left: 6px; font-size: 21px; line-height: 1.45; }
+.mq-c-liste li::marker { color: var(--terre); font-weight: 600; }
+body.mq .mq-c-titre > span { display: none; }
+
+@media (max-width: 640px) {
+  body.mq[data-ecran="recette"] { padding-bottom: 0; }
+  body.mq .mq-fiche.mq-v2, .mq-lecture { grid-template-columns: minmax(0, 1fr); }
+  .mq-lecture { gap: 16px; }
+  body.mq .mq-v2 .grand-titre { font-size: 30px; }
+}
