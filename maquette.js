@@ -475,3 +475,79 @@
   dessinerAccueil();
   if (!toutesLesRecettes().length) $('vide').textContent = messageDepart;
 })();
+
+// ===== Retouches du 1er décembre : à garder tout à la fin =====
+(function () {
+  // ---------- Ingrédients et préparation sur la même page ----------
+  const fiche = document.querySelector('.mq-fiche');
+  const ingredients = $('liste-ingredients').closest('.ingredients');
+  const preparation = $('liste-etapes').parentElement;
+  const montrerTout = () => {
+    ingredients.hidden = false;
+    preparation.hidden = false;
+  };
+  const lecture = document.createElement('div');
+  lecture.className = 'mq-lecture';
+  const onglets = fiche.querySelector('.mq-onglets');
+  const etat = onglets.nextElementSibling; // message de chargement ou d'erreur
+  lecture.append(etat, ingredients, preparation);
+  onglets.remove();
+
+  const actions = document.createElement('div');
+  actions.className = 'mq-actions';
+  const panneau = fiche.querySelector('.mq-minuteur');
+  actions.append($('mq-cuisiner'), panneau);
+  fiche.querySelector('.mq-haut').append(actions);
+  fiche.append(lecture);
+  fiche.classList.add('mq-v2');
+  montrerTout();
+
+  const ouvrirRecetteAvant = ouvrirRecette;
+  ouvrirRecette = function (recette) {
+    const suite = ouvrirRecetteAvant(recette);
+    montrerTout();
+    return suite;
+  };
+
+  // ---------- Menu latéral masqué sur une recette ----------
+  const afficherEcranAvant = afficherEcran;
+  afficherEcran = function (nom) {
+    afficherEcranAvant(nom);
+    document.body.dataset.ecran = nom;
+  };
+
+  // ---------- Mode cuisine sans cases à cocher ----------
+  const cuisine = $('mq-cuisine');
+  // Ce clic passe après celui qui remplit le mode cuisine.
+  $('mq-cuisiner').addEventListener('click', () => {
+    if (!cuisine.open) return;
+    const boutons = Array.from(cuisine.querySelectorAll('.mq-c-etape'));
+    if (!boutons.length) return;
+    const liste = document.createElement('ol');
+    liste.className = 'mq-c-liste';
+    liste.append(...boutons.map((b) => {
+      const ligne = document.createElement('li');
+      ligne.textContent = b.textContent;
+      return ligne;
+    }));
+    boutons[0].parentElement.replaceChildren(liste);
+  });
+  // À la fermeture, le minuteur revient à côté de « Commencer à cuisiner ».
+  cuisine.addEventListener('close', () => actions.append(panneau));
+
+  // ---------- « Paramètres » avec une roue dentée (PWA) ----------
+  const reglages = document.querySelector('#mq-menu [data-entree="reglages"]');
+  if (reglages) {
+    const cadre = document.createElement('span');
+    cadre.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    reglages.querySelector('svg').replaceWith(cadre.firstChild);
+    reglages.querySelector('span').textContent = 'Paramètres';
+    document.querySelector('#ecran-reglages h1').textContent = 'Paramètres';
+    const renommer = () => {
+      const texte = $('vide').textContent;
+      if (texte.includes('« Réglages »')) $('vide').textContent = texte.replace('« Réglages »', '« Paramètres »');
+    };
+    new MutationObserver(renommer).observe($('vide'), { childList: true });
+    renommer();
+  }
+})();
