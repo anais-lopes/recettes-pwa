@@ -1,6 +1,6 @@
 /* Mode sombre. À charger APRÈS maquette.css. Le script theme.js pose data-theme sur <html>. */
 :root { color-scheme: light; }
-
+ 
 :root[data-theme="dark"] {
   color-scheme: dark;
   --fond: #17110D;
@@ -11,58 +11,75 @@
   --beige: #2F241C;
   --peche: #3C2B21;
   --brun: #F2B596;
-  --rouille: #E8905F;     /* texte et traits d'accent */
+  --rouille: #E8905F;
   --accent-fond: #B4501F; /* fond des boutons principaux (texte blanc lisible) */
-
+  --discret: #A8978A;     /* textes secondaires */
+ 
   /* Variables de maquette.css */
   --olive: #262A1B; --terre: #E8905F; --creme: #17110D; --sable: #2F271D; --rose: #3C2B21;
-  /* Variables de Theme (au cas où) */
+  /* Variables de style.css : --vert devient un sauge clair (titres, liens), --sauge un vert sombre */
   --vert: #C6D3B6; --sauge: #46503C;
 }
-
+ 
 :root[data-theme="dark"],
 :root[data-theme="dark"] body { background: var(--fond); color: var(--texte); }
-
+ 
 /* ---------- Boutons ---------- */
 :root[data-theme="dark"] .principal { background: var(--accent-fond); color: #fff; }
 :root[data-theme="dark"] .bouton.actif { background: var(--texte); color: var(--fond); }
 :root[data-theme="dark"] .lien-nav.actif { background: var(--accent-fond); color: #fff; }
-:root[data-theme="dark"] .etapes li::before { background: var(--accent-fond); color: #fff; }
 :root[data-theme="dark"] .danger-plein { background: #B3261E; color: #fff; }
 :root[data-theme="dark"] .menu .danger { color: #FF8A80; }
-
+ 
+/* Numéros des étapes et pastilles actives (l'olive devient presque noir en sombre) */
+:root[data-theme="dark"] .etapes li::before,
+:root[data-theme="dark"] .mq-c-etape[aria-pressed="true"]::before { background: var(--accent-fond); color: #fff; }
+:root[data-theme="dark"] .mq-puce.actif { border-color: var(--accent-fond); background: var(--accent-fond); color: #fff; }
+:root[data-theme="dark"] .mq-c-etape::before { border-color: #8F9A78; }
+ 
+/* ---------- Menu latéral : entrée active bien visible ---------- */
+:root[data-theme="dark"] body.mq #mq-menu button.mq-actif { background: var(--accent-fond); color: #fff; }
+:root[data-theme="dark"] body.mq #mq-menu button.mq-actif svg { color: #fff; }
+:root[data-theme="dark"] #mq-alerte { background: var(--sauge); }
+:root[data-theme="dark"] #mq-alerte.sonne { background: var(--accent-fond); }
+ 
 /* ---------- Recherche, tuiles ---------- */
-:root[data-theme="dark"] .entete-site { background: var(--carte); border-bottom-color: var(--ligne); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 :root[data-theme="dark"] #recherche { background: var(--beige); }
 :root[data-theme="dark"] #recherche:focus { background: var(--champ); }
 :root[data-theme="dark"] input::placeholder,
-:root[data-theme="dark"] textarea::placeholder { color: #8F7F72; }
+:root[data-theme="dark"] textarea::placeholder,
+:root[data-theme="dark"] body.mq #recherche::placeholder { color: #8F7F72; }
 :root[data-theme="dark"] .tuile.actif { background: var(--champ); }
-
+ 
 /* ---------- Cartes et photos ---------- */
 :root[data-theme="dark"] .cartes .carte { border-color: var(--ligne); box-shadow: 0 3px 12px rgba(0,0,0,.4); }
 :root[data-theme="dark"] .photo { background: #3A2E24; }
 :root[data-theme="dark"] .pastille-favori { background: rgba(34,26,20,.92); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-
+ 
+/* ---------- Textes secondaires (en dur dans style.css) ---------- */
+:root[data-theme="dark"] .aide,
+:root[data-theme="dark"] .etat-sync,
+:root[data-theme="dark"] .dates,
+:root[data-theme="dark"] .journal-avant,
+:root[data-theme="dark"] .instruments:empty::before { color: var(--discret); }
+ 
 /* ---------- Menus, champs, fenêtres ---------- */
 :root[data-theme="dark"] .menu,
 :root[data-theme="dark"] .journal-bulle,
 :root[data-theme="dark"] label input,
-:root[data-theme="dark"] label textarea,
 :root[data-theme="dark"] label select,
 :root[data-theme="dark"] .mq-minuteur-saisie input { background: var(--champ); color: var(--texte); }
 :root[data-theme="dark"] .menu,
 :root[data-theme="dark"] .journal-bulle { box-shadow: 0 12px 30px rgba(0,0,0,.6); }
 :root[data-theme="dark"] dialog { background: var(--carte); color: var(--texte); }
 :root[data-theme="dark"] dialog::backdrop { background: rgba(0,0,0,.65); }
-:root[data-theme="dark"] .journal-avant { color: #A8978A; }
-
+ 
 /* ---------- Minuteurs ---------- */
 :root[data-theme="dark"] .instrument { background: var(--champ); }
 :root[data-theme="dark"] .instrument[data-etat="sonne"] { background: var(--peche); }
 :root[data-theme="dark"] .cadran::before { background: var(--champ); }
-:root[data-theme="dark"] .instruments:empty::before { color: #A8978A; }
-
+ 
 /* ---------- Bouton de bascule ---------- */
 #btn-theme { white-space: nowrap; }
 #btn-theme.theme-flottant { position: fixed; right: 12px; bottom: 12px; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+ 
