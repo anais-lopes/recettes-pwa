@@ -201,15 +201,60 @@ function trier(liste) {
   return [...liste].sort((a, b) => comparer(a, b) || parNomAZ(a, b));
 }
 
-function recettesAffichees() {
-  const mots = simplifier($('recherche').value).split(/\s+/).filter(Boolean);
-  if (mots.length) {
-    // On trie AVANT de limiter le nombre de résultats.
-    return trier(RECETTES.filter((r) => {
-      const nom = simplifier(r.nom);
-      return mots.every((mot) => nom.includes(mot));
-    })).slice(0, 60);
+// ---------- Recherche approximative ----------
+// Texte comparable : sans accents ni majuscules ; tirets et apostrophes deviennent des espaces.
+const normaliserRecherche = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Nombre de fautes entre le mot tapé et le DÉBUT d'un mot du nom (pour trouver aussi en cours de frappe).
+// Une faute = une lettre oubliée, ajoutée, remplacée, ou deux lettres voisines inversées.
+function fautesDeFrappe(tape, mot) {
+  let avant = null;
+  let ligne = Array.from({ length: mot.length + 1 }, (x, j) => j);
+  for (let i = 1; i <= tape.length; i++) {
+    const suivante = [i];
+    for (let j = 1; j <= mot.length; j++) {
+      let cout = Math.min(ligne[j] + 1, suivante[j - 1] + 1, ligne[j - 1] + (tape[i - 1] === mot[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && tape[i - 1] === mot[j - 2] && tape[i - 2] === mot[j - 1]) cout = Math.min(cout, avant[j - 2] + 1);
+      suivante.push(cout);
+    }
+    avant = ligne;
+    ligne = suivante;
   }
+  return Math.min(...ligne);
+}
+
+// null : le nom ne correspond pas. Sinon, le nombre de fautes (0 = résultat exact).
+function scoreRecherche(nom, motsTapes) {
+  const texte = normaliserRecherche(nom);
+  const motsNom = texte.split(' ');
+  let total = 0;
+  for (const tape of motsTapes) {
+    if (texte.includes(tape)) continue;
+    // Mots courts : aucune faute ; de 4 à 7 lettres : 1 ; à partir de 8 lettres : 2.
+    const permises = tape.length < 4 ? 0 : tape.length < 8 ? 1 : 2;
+    if (!permises) return null;
+    const fautes = Math.min(...motsNom.map((mot) => fautesDeFrappe(tape, mot)));
+    if (fautes > permises) return null;
+    total += fautes;
+  }
+  return total;
+}
+
+// Les résultats exacts d'abord, puis les approchants. À égalité, le tri choisi est conservé.
+function rechercherRecettes(liste, motsTapes) {
+  return trier(liste)
+    .map((recette) => ({ recette: recette, score: scoreRecherche(recette.nom, motsTapes) }))
+    .filter((r) => r.score !== null)
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 60)
+    .map((r) => r.recette);
+}
+
+function recettesAffichees() {
+  const mots = normaliserRecherche($('recherche').value).split(' ').filter(Boolean);
+  if (mots.length) return rechercherRecettes(RECETTES, mots);
   if (selection === 'Toutes') {
     return [...RECETTES].sort((a, b) => rangConsultation(a) - rangConsultation(b) || parNomAZ(a, b)).slice(0, 12);
   }
