@@ -1,7 +1,7 @@
 // Service worker : garde l'INTERFACE sur l'appareil pour qu'elle s'ouvre sans réseau.
 // Les recettes et les photos sont dans IndexedDB (voir app.js).
 // IMPORTANT : à chaque modification d'un fichier du dépôt, augmente ce numéro.
-const VERSION = 'v8';
+const VERSION = 'v9';
 
 const PREFIXE = 'mes-recettes-';
 const CACHE = PREFIXE + VERSION;
@@ -12,7 +12,7 @@ const FEUILLE_POLICES = 'https://fonts.googleapis.com/css2?family=Newsreader:ops
 const FICHIERS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './logo.png', './favicon-32.png', './apple-touch-icon.png',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './maquette.css', './maquette.js', './theme.css', './theme.js'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './maquette.css', './maquette.js', './theme.css', './theme.js', './gestion.js'
 ];
 
 // Les polices sont mises de côté dès l'installation (sans bloquer si elles échouent).
