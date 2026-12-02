@@ -436,9 +436,10 @@ function creerJournal(texte, journal) {
 function dessinerContenu(contenu) {
   contenuCourant = contenu;
   const c = contenu || { personnes: '', temps: '', ingredients: [], etapes: [] };
-  const infos = [c.personnes, c.temps && 'Préparation : ' + c.temps].filter(Boolean);
-  $('infos').textContent = infos.join(' · ');
-  $('infos').hidden = !infos.length;
+  $('infos').replaceChildren();
+  if (c.temps) $('infos').append(creerInfo('horloge', c.temps));
+  if (c.personnes) $('infos').append(creerInfo('personne', c.personnes));
+  $('infos').hidden = !$('infos').childElementCount;
   $('liste-ingredients').replaceChildren(...c.ingredients.map((t) => creer('li', '', t)));
   $('liste-etapes').replaceChildren(...c.etapes.map((t) => {
     const li = creer('li');
