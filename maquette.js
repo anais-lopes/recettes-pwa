@@ -747,3 +747,22 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
   dessinerAccueil();
 })();
+
+
+// ===== Retour de la page recette : on retrouve la liste à la même place =====
+(function () {
+  let place = null; // { y, selection, recherche } au moment où on ouvre la recette
+  const ouvrirAvant = ouvrirRecette;
+  ouvrirRecette = function (recette) {
+    const depuisLaListe = !$('ecran-accueil').hidden;
+    place = depuisLaListe ? { y: window.scrollY, selection: selection, recherche: $('recherche').value } : null;
+    return ouvrirAvant(recette);
+  };
+  document.querySelectorAll('#ecran-recette .retour').forEach((b) => b.addEventListener('click', () => {
+    const p = place;
+    if (!p || p.selection !== selection || p.recherche !== $('recherche').value) return;
+    const revenir = () => window.scrollTo(0, p.y);
+    setTimeout(revenir, 0); // après le redessin de la liste
+    setTimeout(revenir, 150); // au cas où la mise en page bouge encore
+  }));
+})();
