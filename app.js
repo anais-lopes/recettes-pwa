@@ -43,7 +43,21 @@ function ouvrirBase() {
   }
   return promesseBase;
 }
-
+// Lien d'activation : …/#a=<adresse de la source>&j=<jeton>
+async function appliquerLienActivation() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const adresse = (params.get('a') || '').trim();
+  const jeton = (params.get('j') || '').trim();
+  if (!adresse || !jeton || !/^https:\/\/\S+$/.test(adresse)) return;
+  reglages = Object.assign(reglages, { adresse: adresse, jeton: jeton });
+  await ecrire('divers', 'reglages', reglages);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  // Dans l'application installée, on retire le jeton de la barre d'adresse.
+  // Dans Safari, on le garde : c'est lui qui peut suivre l'ajout à l'écran d'accueil.
+  const installee = window.navigator.standalone === true ||
+    Boolean(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (installee) history.replaceState(null, '', location.pathname + location.search);
+}
 // Exécute une opération et attend qu'elle soit réellement enregistrée.
 async function operation(magasin, mode, action) {
   const base = await ouvrirBase();
