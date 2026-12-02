@@ -390,15 +390,14 @@
     sonnait = sonne;
   }
 
-  // ---------- 5. Mode cuisine ----------
   const cuisine = creer('dialog');
   cuisine.id = 'mq-cuisine';
   const cTete = creer('div', 'mq-c-tete');
   const fermer = creerBouton('mq-c-fermer', '×', () => cuisine.close());
   fermer.setAttribute('aria-label', 'Quitter le mode cuisine');
   const cTitre = creer('h2');
-  const cTemps = creer('span', 'mq-c-temps');
-  cTete.append(fermer, cTitre, cTemps);
+  // Une case vide à gauche garde le titre centré, la croix est à droite.
+  cTete.append(creer('span'), cTitre, fermer);
   const cCorps = creer('div', 'mq-c-corps');
   const cGauche = creer('section', 'mq-c-ing');
   const repli = creer('details');
@@ -408,16 +407,28 @@
   cGauche.append(repli);
   const cDroite = creer('section');
   const cEnTete = creer('div', 'mq-c-titre');
-  const cCompteur = creer('span');
-  cEnTete.append(creer('h2', '', 'Étapes'), cCompteur);
+  cEnTete.append(creer('h2', '', 'Étapes'));
   const cEtapes = creer('div');
   cDroite.append(cEnTete, cEtapes);
   cCorps.append(cGauche, cDroite);
+
+  // Minuteur : la bande reste fermée ; une petite icône chrono en bas à gauche l'ouvre.
   const cPied = creer('div', 'mq-c-pied');
-  cuisine.append(cTete, cCorps, cPied);
+  const cBarre = creer('div', 'mq-c-barre');
+  const cTemps = creer('span', 'mq-c-temps');
+  const cChrono = creerBouton('mq-c-chrono', '', () => bandeMinuteur(!cPied.classList.contains('ouvert')));
+  cChrono.setAttribute('aria-label', 'Minuteur');
+  cChrono.setAttribute('aria-expanded', 'false');
+  cChrono.append(dessin('chrono'), cTemps);
+  cBarre.append(cChrono);
+  cuisine.append(cTete, cCorps, cPied, cBarre);
   document.body.append(cuisine);
 
-  const cochees = new Map(); // étapes cochées, gardées tant que l'appli reste ouverte
+  function bandeMinuteur(ouverte) {
+    cPied.classList.toggle('ouvert', ouverte);
+    cChrono.setAttribute('aria-expanded', String(ouverte));
+  }
+
   let verrouEcran = null;
 
   // Empêche l'écran de s'éteindre, si l'appareil et le navigateur le permettent.
