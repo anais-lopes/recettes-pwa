@@ -1365,6 +1365,14 @@ function brancher() {
     sauverPreferences();
     dessinerCartes();
   });
+  clic('r-activer', () => {
+    const lien = lireLienActivation($('r-lien').value);
+    if (!lien) return messageReglages('Ce lien n’est pas valide : copie-le en entier.');
+    $('r-adresse').value = lien.adresse;
+    $('r-jeton').value = lien.jeton;
+    $('r-lien').value = '';
+    enregistrerReglages().catch((e) => messageReglages(e.message));
+  });
   clic('btn-utile', () => afficherEcran('utile'));
   clic('btn-minuteur', () => afficherEcran('minuteur'));
   clic('btn-reglages', ouvrirReglages);
@@ -1417,6 +1425,7 @@ async function demarrer() {
   installerServiceWorker();
   try {
     reglages = Object.assign(reglages, await lire('divers', 'reglages'));
+    await appliquerLienOuvert();
     preferences = Object.assign(preferences, await lire('divers', 'preferences'));
     const images = await lire('divers', 'images');
     IMAGES = images ? images.images : {};
