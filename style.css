@@ -438,7 +438,14 @@ button.carte { padding: 8px; }
   .mq-col-photo > .carte { max-width: none; margin: 16px 0 0; }
   .mq-col-photo .photo { aspect-ratio: 3 / 2; }
   .mq-col-texte { margin-top: 8px; }
+   body.mq[data-ecran="recette"] { padding-bottom: 0; }
 }
 
 /* Recherche, favoris, rubriques : on laisse la place au bouton « Ajouter une recette » */
 body:not([data-vue="accueil"]) .corps-accueil { padding-top: 56px; }
+
+/* Page recette : plein écran, sans menu latéral */
+body.mq[data-ecran="recette"] { padding-left: 0; }
+body.mq[data-ecran="recette"] #mq-menu { display: none; }
+
+
