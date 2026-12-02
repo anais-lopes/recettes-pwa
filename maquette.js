@@ -211,6 +211,7 @@
 
   function habiller() {
     document.body.dataset.vue = vue();
+    document.body.dataset.sansRubriques = String(Boolean(texteCherche()) || selection === 'Tout' || selection === 'Favoris');
     const titre = texteCherche() ? 'Résultats de la recherche'
       : selection === 'Toutes' ? 'Dernières recettes consultées'
         : selection === 'Tout' ? 'Toutes les recettes' : selection;
