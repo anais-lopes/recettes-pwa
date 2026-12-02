@@ -211,3 +211,15 @@ label.option-note input { width: auto; min-height: 0; }
   .trois { grid-template-columns: 1fr 1fr; }
   .outil { padding: 16px; }
 }
+/* ===== Modifier / supprimer (à ajouter à la fin de style.css) ===== */
+.zone-gestion { position: relative; }
+.zone-gestion .menu { left: auto; right: 0; transform: none; width: min(320px, calc(100vw - 32px)); }
+.zone-gestion .menu button { display: block; width: 100%; }
+.menu hr { border: 0; border-top: 1px solid var(--ligne); margin: 8px 0; }
+.menu .danger { color: #A31818; font-weight: 700; }
+#ecran-modif textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--sauge, var(--ligne)); border-radius: 10px; background: var(--carte); font: inherit; font-size: 16px; font-weight: 400; resize: vertical; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+legend { font-weight: 600; margin-bottom: 8px; }
+.cases { display: flex; flex-wrap: wrap; gap: 8px; max-height: 220px; overflow-y: auto; }
+label.case { flex-direction: row; align-items: center; margin: 0; min-height: 44px; padding: 8px 14px; border-radius: 22px; background: var(--beige); font-weight: 400; }
+label.case input { width: 18px; height: 18px; min-height: 0; padding: 0; }
