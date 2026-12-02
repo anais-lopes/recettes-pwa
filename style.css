@@ -472,3 +472,18 @@ body[data-vue="accueil"] #cartes { display: none; }
 @media (min-width: 641px) {
   #mq-menu [data-entree="reglages"] { margin-top: auto; }
 }
+
+
+/* Page d'une rubrique (ou Recherche, Favoris, Historique) : pas de barre latérale, flèche retour en haut à gauche */
+.mq-retour-haut { display: none; position: absolute; z-index: 3; top: 24px; left: 32px; min-height: 48px; }
+body[data-plein="true"] .mq-retour-haut { display: inline-flex; }
+body.mq[data-plein="true"][data-ecran="accueil"] #mq-menu { display: none; }
+body.mq[data-plein="true"][data-ecran="accueil"] { padding-left: 0; }
+/* Pas de puces des autres rubriques (le bouton filtre de la barre de recherche peut les rouvrir) */
+body[data-plein="true"]:not([data-filtres="ouvert"]) .mq-puces,
+body[data-plein="true"]:not([data-filtres="ouvert"]) .mq-actions-filtres > .mq-lien { display: none; }
+@media (max-width: 900px) { .mq-retour-haut { left: 20px; } }
+@media (max-width: 640px) {
+  .mq-retour-haut { top: max(14px, env(safe-area-inset-top)); left: 16px; }
+  body.mq[data-plein="true"][data-ecran="accueil"] { padding-bottom: 0; }
+}
