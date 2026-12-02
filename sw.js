@@ -1,7 +1,7 @@
 // Service worker : garde l'INTERFACE sur l'appareil pour qu'elle s'ouvre sans réseau.
 // Les recettes et les photos sont dans IndexedDB (voir app.js).
 // IMPORTANT : à chaque modification d'un fichier du dépôt, augmente ce numéro.
-const VERSION = 'v25';
+const VERSION = 'v26';
 
 const PREFIXE = 'mes-recettes-';
 const CACHE = PREFIXE + VERSION;
