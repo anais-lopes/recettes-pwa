@@ -428,7 +428,10 @@ button.carte { padding: 8px; }
 
 /* Colonne de droite : notes puis préparation (le titre « Préparation » redevient visible) */
 .mq-col-texte .mq-preparation > h2 { display: block; margin: 0 0 12px; }
-.mq-col-texte > .note { margin: 0 0 18px; }
+.mq-col-texte > .note {
+  margin: 0 0 18px;
+  min-height: 140px;
+}
 
 @media (max-width: 640px) {
   .mq-fiche > .mq-col-texte, .mq-fiche > .mq-col-photo { display: block; }
