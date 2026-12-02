@@ -439,3 +439,6 @@ button.carte { padding: 8px; }
   .mq-col-photo .photo { aspect-ratio: 3 / 2; }
   .mq-col-texte { margin-top: 8px; }
 }
+
+/* Recherche, favoris, rubriques : on laisse la place au bouton « Ajouter une recette » */
+body:not([data-vue="accueil"]) .corps-accueil { padding-top: 56px; }
