@@ -34,10 +34,8 @@
  
 /* Numéros des étapes et pastilles actives (l'olive devient presque noir en sombre) */
 :root[data-theme="dark"] .etapes li::before,
-:root[data-theme="dark"] .mq-c-etape[aria-pressed="true"]::before { background: var(--accent-fond); color: #fff; }
+:root[data-theme="dark"] .mq-c-num { background: var(--accent-fond); color: #fff; }
 :root[data-theme="dark"] .mq-puce.actif { border-color: var(--accent-fond); background: var(--accent-fond); color: #fff; }
-:root[data-theme="dark"] .mq-c-etape::before { border-color: #8F9A78; }
- 
 /* ---------- Menu latéral : entrée active bien visible ---------- */
 :root[data-theme="dark"] body.mq #mq-menu button.mq-actif { background: var(--accent-fond); color: #fff; }
 :root[data-theme="dark"] body.mq #mq-menu button.mq-actif svg { color: #fff; }
