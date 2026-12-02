@@ -221,7 +221,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
     puces.replaceChildren(...['Tout', 'Favoris', ...RUBRIQUES].map((nom) => {
       const active = !texteCherche() && selection === nom;
-      const puce = creerBouton('mq-puce' + (active ? ' actif' : ''), nom === 'Tout' ? 'Toutes' : nom, () => allerA(nom));
+      const puce = creerBouton('mq-puce' + (active ? ' actif' : ''), nom === 'Tout' ? 'Toutes' : sansNumero(nom), () => allerA(nom));
       puce.setAttribute('aria-pressed', String(active));
       return puce;
     }));
