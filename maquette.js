@@ -160,21 +160,21 @@
 
   // Les tuiles : « Mes favoris » puis tes rubriques favorites.
   dessinerOvales = function () {
-    const tuiles = ['Favoris', ...favorites()].map((nom) => {
+    const tuiles = ['Favoris', ...favorites(), 'Historique'].map((nom) => {
       const tuile = creerBouton('tuile', '', () => allerA(nom));
-      const source = typeof IMAGES !== 'undefined' && nom !== 'Favoris' ? IMAGES[cleImage(nom)] : '';
+      const source = typeof IMAGES !== 'undefined' && nom !== 'Favoris' && nom !== 'Historique' ? IMAGES[cleImage(nom)] : '';
       if (source) {
         const image = creer('img', 'icone-rubrique');
         image.src = source;
         image.alt = '';
         tuile.append(image);
-      } else tuile.append(dessin(nom === 'Favoris' ? 'favoris' : 'rubrique', 'mq-icone'));
+      } else tuile.append(dessin(nom === 'Favoris' ? 'favoris' : nom === 'Historique' ? 'historique' : 'rubrique', 'mq-icone'));
       tuile.append(creer('span', '', nom === 'Favoris' ? 'Mes favoris' : nom));
       return tuile;
     });
     $('ovales').replaceChildren(...tuiles);
   };
-
+  
   const recettesAfficheesBase = recettesAffichees;
   recettesAffichees = function () {
     if (!texteCherche()) {
