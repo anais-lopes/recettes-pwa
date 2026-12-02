@@ -1,5 +1,7 @@
 // ===== Style « maquette » : menu latéral, accueil, Voir tout, minuteur, mode cuisine =====
 // Chargé APRÈS app.js, AVANT gestion.js, ajout.js et favori.js.
+// Un numéro au début du nom d'une rubrique (« 2 - Plats ») sert à l'ordre : on le cache à l'affichage.
+const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s+)/, '').trim() || String(nom);
 (function () {
   const PWA = typeof RECETTES !== 'undefined';
   const PAR_PAGE = 60;
