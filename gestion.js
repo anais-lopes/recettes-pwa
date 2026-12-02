@@ -6,6 +6,7 @@
 (function () {
   // ---------- Nouvelles demandes à la source ----------
   Object.assign(source, {
+    suggerer(message) { return this.demander('suggerer', { message: message }); },
     preparer(id) { return this.demander('preparer', { id: id }); },
     modifier(donnees) { return this.demander('modifier', { donnees: donnees }); },
     supprimer(id) { return this.demander('supprimer', { id: id }); }
