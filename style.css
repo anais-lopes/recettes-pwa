@@ -360,15 +360,22 @@ button.carte { padding: 8px; }
 .mq-col-photo .photo { height: auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 8px 22px rgba(110,70,40,.18); }
 #mq-cuisiner::before { content: '▶'; margin-right: 10px; font-size: 16px; }
 
-/* ---------- Mode cuisine : étapes à cocher ---------- */
-.mq-c-etape { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin-bottom: 10px; padding: 12px 16px; border: 0; border-radius: 14px; background: transparent; font-size: 20px; line-height: 1.35; text-align: left; }
-.mq-c-etape::before { content: ''; flex-shrink: 0; width: 30px; height: 30px; border: 2px solid #B9AA9A; border-radius: 50%; }
-.mq-c-etape[aria-pressed="true"]::before { content: '✓'; display: flex; align-items: center; justify-content: center; border-color: var(--olive); background: var(--olive); color: #fff; font-size: 18px; }
-.mq-c-etape[aria-pressed="true"] { color: var(--discret); }
-.mq-c-etape.courante { background: var(--sable); }
+/* ---------- Mode cuisine : étapes numérotées ---------- */
+.mq-c-etape { display: flex; align-items: flex-start; gap: 16px; width: 100%; margin-bottom: 10px; padding: 12px 16px; border-radius: 14px; font-size: 20px; line-height: 1.35; text-align: left; }
+.mq-c-num { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--olive); color: #fff; font-size: 17px; font-weight: 600; }
 .mq-c-liste { display: none; }
-.mq-c-titre > span { font-size: 20px; }
-.mq-c-temps { font-size: 28px; }
+/* Croix à droite ; minuteur réduit à une icône chrono en bas à gauche */
+.mq-c-tete { grid-template-columns: 56px 1fr 56px; }
+.mq-c-pied:not(.ouvert) { display: none; }
+.mq-c-barre { display: flex; padding: 6px 16px max(12px, env(safe-area-inset-bottom)); }
+.mq-c-chrono { display: flex; align-items: center; gap: 8px; min-width: 52px; height: 52px; padding: 0 14px; border: 1px solid var(--ligne); border-radius: 26px; background: var(--carte); color: var(--texte); }
+.mq-c-chrono svg { width: 26px; height: 26px; }
+.mq-c-chrono .mq-c-temps { min-width: 0; font-size: 18px; text-align: left; }
+.mq-c-chrono .mq-c-temps:empty { display: none; }
+.mq-c-chrono[aria-expanded="true"] { border-color: var(--olive); }
+.mq-c-chrono.sonne { background: var(--olive); color: #fff; }
+/* « Recherche » et « Favoris » : pas de rubriques (le bouton filtre peut les rouvrir) */
+body[data-sans-rubriques="true"]:not([data-filtres="ouvert"]) #mq-filtres { display: none; }
 .mq-c-ing summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
 .mq-c-ing summary::-webkit-details-marker { display: none; }
 .mq-c-ing summary::after { content: '⌃'; font-size: 22px; transition: transform .2s; }
