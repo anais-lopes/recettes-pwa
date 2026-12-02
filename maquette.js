@@ -4,6 +4,7 @@
   const PWA = typeof RECETTES !== 'undefined';
   const PAR_PAGE = 60;
   let limite = PAR_PAGE;
+  let sonnait = false;
 
   // ---------- Les différences entre les deux applis ----------
   const toutesLesRecettes = () => (PWA ? RECETTES : ouvertes);
