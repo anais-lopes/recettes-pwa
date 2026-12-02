@@ -387,3 +387,23 @@ button.carte { padding: 8px; }
   .mq-col-photo > .mq-minuteur { order: 7; }
   .mq-c-actions { flex-direction: column; }
 }
+
+/* ---------- Ajouter une recette ---------- */
+.mq-ajouter-haut { position: absolute; z-index: 3; top: 24px; right: 32px; min-height: 48px; padding: 8px 22px; box-shadow: 0 4px 14px rgba(110,70,40,.2); }
+.mq-ajouter-court { display: none; }
+@media (max-width: 900px) { .mq-ajouter-haut { right: 20px; } }
+@media (max-width: 640px) {
+  .mq-ajouter-haut { top: max(14px, env(safe-area-inset-top)); right: 16px; padding: 8px 16px; }
+  .mq-ajouter-long { display: none; }
+  .mq-ajouter-court { display: inline; }
+}
+
+.mq-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+.mq-choix-btn { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border: 1px solid var(--ligne); border-radius: 18px; background: var(--rose); box-shadow: 0 3px 10px rgba(110,70,40,.08); text-align: left; }
+.mq-choix-btn:nth-child(even) { background: var(--sable); }
+.mq-choix-btn strong { font-family: var(--titres); font-size: 21px; color: var(--couleur-titres); }
+.mq-choix-btn span { font-size: 15px; color: var(--discret); }
+
+#ecran-ajout textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--champ); color: var(--texte); font-size: 16px; font-weight: 400; resize: vertical; }
+#ecran-ajout .apercu { width: 100%; max-width: 360px; margin: 8px 0 12px; border-radius: 14px; }
+#ecran-ajout .enregistrer { width: 100%; margin-top: 20px; }
