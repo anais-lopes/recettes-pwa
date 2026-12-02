@@ -456,8 +456,6 @@
     garderEcranAllume();
   }
 
-  cuisine.addEventListener('close', () => {
-    colPhoto.append(panneau);
     minuteurBouton.classList.remove('mq-cache');
     panneau.append(minuteurBouton);
     if (verrouEcran) verrouEcran.release().catch(() => {});
