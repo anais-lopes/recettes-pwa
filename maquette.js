@@ -216,9 +216,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     document.body.dataset.sansRubriques = String(Boolean(texteCherche()) || selection === 'Tout' || selection === 'Favoris');
     const titre = texteCherche() ? 'Résultats de la recherche'
       : selection === 'Toutes' ? 'Dernières recettes consultées'
-        : selection === 'Tout' ? 'Toutes les recettes' : selection;
-    if ($('titre-liste').textContent !== titre) $('titre-liste').textContent = titre;
-
+      : selection === 'Tout' ? 'Toutes les recettes' : sansNumero(selection);    if ($('titre-liste').textContent !== titre) $('titre-liste').textContent = titre;
     puces.replaceChildren(...['Tout', 'Favoris', ...RUBRIQUES].map((nom) => {
       const active = !texteCherche() && selection === nom;
       const puce = creerBouton('mq-puce' + (active ? ' actif' : ''), nom === 'Tout' ? 'Toutes' : sansNumero(nom), () => allerA(nom));
@@ -239,6 +237,8 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       $('vide').textContent = vue() === 'accueil' || vue() === 'historique'
         ? 'Les recettes que tu ouvres apparaîtront ici.' : 'Aucune recette à afficher.';
     }
+    // Accueil : les dernières recettes consultées ne s'affichent plus (elles sont dans « Historique »).
+    if (vue() === 'accueil' && toutesLesRecettes().length) $('vide').hidden = true;
     marquerMenu();
   }
 
