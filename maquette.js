@@ -36,8 +36,8 @@
     ajouter: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     utile: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
     reglages: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
-    rubrique: '<path d="M4 4v6a3 3 0 006 0V4M7 4v16M17 4c-2 2-3 5-3 8h3v8"/>'
-  };
+    rubrique: '<path d="M4 4v6a3 3 0 006 0V4M7 4v16M17 4c-2 2-3 5-3 8h3v8"/>',
+    chrono: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/>'  };
   function dessin(cle, classe) {
     const cadre = creer('span');
     cadre.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DESSINS[cle] + '</svg>';
