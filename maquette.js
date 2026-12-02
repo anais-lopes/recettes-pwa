@@ -256,8 +256,7 @@
   const anciennesColonnes = page.querySelector('.colonnes');
   const cadrePhoto = $('photo-recette').parentElement;
   // La note et les dates restent en haut, sous le nom.
-  haut.append(page.querySelector('.entete-recette'), $('dates'), $('bloc-note'));
-
+  haut.append(page.querySelector('.entete-recette'), $('infos'), $('dates'), $('bloc-note'));
   const onglets = creer('div', 'mq-onglets');
   onglets.setAttribute('role', 'tablist');
   const boutonsOnglets = ['Ingrédients', 'Préparation'].map((nom, i) => {
