@@ -465,6 +465,7 @@
   }
 
   cuisine.addEventListener('close', () => {
+    bandeMinuteur(false);
     minuteurBouton.classList.remove('mq-cache');
     panneau.append(minuteurBouton);
     colPhoto.append(panneau); // le minuteur revient sous la photo
