@@ -99,7 +99,10 @@
     if (e.target.closest('button') && !peutQuitter()) {
       e.stopPropagation();
       e.preventDefault();
+      return;
     }
+    // Chaque entrée du menu repart sans les rubriques ; le bouton filtre peut les rouvrir.
+    delete document.body.dataset.filtres;
   }, true);
   document.body.append(menuLateral);
 
