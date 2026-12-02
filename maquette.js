@@ -682,13 +682,17 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       choisir(nom);
       afficherEcran('accueil');
     });
-    t.title = libelle;
-    t.append(visuel, creer('span', 'tuile-nom', libelle));
+    t.title = sansNumero(libelle);
+    t.append(visuel, creer('span', 'tuile-nom', sansNumero(libelle)));
     return t;
   }
 
   dessinerOvales = function () {
-    const tuiles = [tuile('Favoris', 'Mes favoris', creer('span', 'tuile-emoji', '❤️'))];
+    // La tuile « Mes favoris » porte le smiley jaune (🙂 si l'image n'est pas encore chargée).
+    const smiley = creerSmiley('icone-rubrique');
+    if (smiley.tagName === 'IMG') smiley.alt = '';
+    else smiley.className = 'tuile-emoji';
+    const tuiles = [tuile('Favoris', 'Mes favoris', smiley)];
     RUBRIQUES.forEach((nom) => {
       const src = typeof IMAGES !== 'undefined' ? IMAGES[cleImage(nom)] : '';
       let visuel;
