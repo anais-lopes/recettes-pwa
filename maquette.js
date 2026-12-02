@@ -472,68 +472,110 @@
 })();
 
 // ===== Retouches du 1er décembre : à garder tout à la fin =====
+// ===== Retouches « maquette tablette » : à garder tout à la fin =====
 (function () {
-  // ---------- Page recette en deux colonnes ----------
-  // Gauche : titre, notes, préparation.
-  // Droite : photo, « Commencer à cuisiner », ingrédients, minuteur.
-  const fiche = document.querySelector('.mq-fiche');
-  const colTexte = fiche.querySelector('.mq-col-texte');
-  const colPhoto = fiche.querySelector('.mq-col-photo');
-  const ingredients = $('liste-ingredients').closest('.ingredients');
-  const preparation = $('liste-etapes').parentElement;
-  const montrerTout = () => {
-    ingredients.hidden = false;
-    preparation.hidden = false;
-  };
-  const onglets = fiche.querySelector('.mq-onglets');
-  const etat = onglets.nextElementSibling; // message de chargement ou d'erreur
-  onglets.remove();
-  const panneau = fiche.querySelector('.mq-minuteur');
-  $('mq-cuisiner').textContent = 'Commencer à cuisiner'; // sans la flèche
-  colTexte.append(etat, preparation);                    // le titre et les notes sont déjà en premier
-  colPhoto.append($('mq-cuisiner'), ingredients, panneau); // la photo est déjà en premier
-  fiche.classList.add('mq-v2');
-  montrerTout();
-
-  const ouvrirRecetteAvant = ouvrirRecette;
-  ouvrirRecette = function (recette) {
-    const suite = ouvrirRecetteAvant(recette);
-    montrerTout();
-    return suite;
-  };
-  // ---------- Menu latéral masqué sur une recette ----------
-  const afficherEcranAvant = afficherEcran;
-  afficherEcran = function (nom) {
-    afficherEcranAvant(nom);
-    document.body.dataset.ecran = nom;
+  const svg = (contenu) => {
+    const c = document.createElement('span');
+    c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + contenu + '</svg>';
+    return c.firstChild;
   };
 
-  // ---------- Mode cuisine sans cases à cocher ----------
-  const cuisine = $('mq-cuisine');
-  // Ce clic passe après celui qui remplit le mode cuisine.
-  $('mq-cuisiner').addEventListener('click', () => {
-    if (!cuisine.open) return;
-    const boutons = Array.from(cuisine.querySelectorAll('.mq-c-etape'));
-    if (!boutons.length) return;
-    const liste = document.createElement('ol');
-    liste.className = 'mq-c-liste';
-    liste.append(...boutons.map((b) => {
-      const ligne = document.createElement('li');
-      ligne.textContent = b.textContent;
-      return ligne;
-    }));
-    boutons[0].parentElement.replaceChildren(liste);
+  // ---------- Barre de la recette : flèche et icône de partage ----------
+  document.querySelectorAll('#ecran-recette .retour').forEach((b) => {
+    b.textContent = '←';
+    b.setAttribute('aria-label', 'Retour');
+    b.classList.add('mq-icone-bouton');
   });
-  // À la fermeture, le minuteur revient à côté de « Commencer à cuisiner ».
-  cuisine.addEventListener('close', () => actions.append(panneau));
+  const exporter = $('btn-exporter');
+  exporter.className = 'bouton contour mq-icone-bouton';
+  exporter.setAttribute('aria-label', 'Exporter (PDF / image)');
+  exporter.replaceChildren(svg('<path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/>'));
 
-  // ---------- « Paramètres » avec une roue dentée (PWA) ----------
-  const reglages = document.querySelector('#mq-menu [data-entree="reglages"]');
-  if (reglages) {
-    const cadre = document.createElement('span');
-    cadre.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-    reglages.querySelector('svg').replaceWith(cadre.firstChild);
-    reglages.querySelector('span').textContent = 'Paramètres';
+  // ---------- Bouton filtre dans la barre de recherche ----------
+  const bulle = $('recherche').closest('.bulle-recherche');
+  const filtre = document.createElement('button');
+  filtre.type = 'button';
+  filtre.className = 'mq-filtre-btn';
+  filtre.setAttribute('aria-label', 'Filtrer par rubrique');
+  filtre.append(svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'));
+  filtre.addEventListener('click', () => {
+    const entree = document.querySelector('#mq-menu [data-entree="recherche"]');
+    if (entree) entree.click();
+  });
+  bulle.append(filtre);
+
+  // ---------- « Idée du jour » ----------
+  const entete = $('mq-voir-tout').parentElement;
+  const idee = document.createElement('section');
+  idee.className = 'mq-idee';
+  const titreIdee = document.createElement('h2');
+  titreIdee.textContent = 'Idée du jour ✨';
+  const carteIdee = creerBouton('mq-idee-carte', '', () => {});
+  idee.append(titreIdee, carteIdee);
+  entete.before(idee);
+
+  let tour = 0;
+  async function majIdee() {
+    const numero = ++tour;
+    const accueil = selection === 'Toutes' && !$('recherche').value.trim();
+    const liste = [...RECETTES].sort((a, b) => (a.id < b.id ? -1 : 1));
+    idee.hidden = !accueil || !liste.length;
+    if (idee.hidden) return;
+    const r = liste[Math.floor(Date.now() / 86400000) % liste.length]; // change chaque jour
+    const [photo, texte] = await Promise.all([
+      lire('photos', r.id).catch(() => null),
+      lire('textes', r.id).catch(() => null)
+    ]);
+    if (numero !== tour) return;
+    const cle = [r.id, photo && photo.src ? 1 : 0, texte ? 1 : 0].join('|');
+    if (carteIdee.dataset.cle === cle) return;
+    carteIdee.dataset.cle = cle;
+    carteIdee.onclick = () => ouvrirRecette(r);
+
+    const corps = creer('span', 'mq-idee-corps');
+    corps.append(creer('span', 'titre-carte', decouperNom(r.nom).nom));
+    const infos = creer('span', 'infos-carte');
+    if (texte && texte.data.temps) infos.append(creerInfo('horloge', texte.data.temps));
+    if (texte && texte.data.personnes) infos.append(creerInfo('personne', texte.data.personnes));
+    corps.append(infos);
+    const image = creer('span', 'mq-idee-photo');
+    if (photo && photo.src) mettreImage(image, photo.src);
+    carteIdee.replaceChildren(corps, image, creer('span', 'mq-idee-fleche', '›'));
+  }
+
+  const dessinerCartesAvant = dessinerCartes;
+  dessinerCartes = function () {
+    dessinerCartesAvant();
+    majIdee();
+  };
+  majIdee();
+
+  // ---------- Mode cuisine : Pause et « Arrêter le minuteur » ----------
+  const pied = document.querySelector('.mq-c-pied');
+  const actifs = () => instruments.find((i) => i.genre === 'minuteur' && i.etat !== 'arret');
+  const actions = creer('div', 'mq-c-actions');
+  const pause = creerBouton('bouton contour', '❚❚ Pause', () => {
+    const i = actifs();
+    if (i && (i.etat === 'marche' || i.etat === 'pause')) actionPrincipale(i);
+  });
+  const arreter = creerBouton('bouton principal', '■ Arrêter le minuteur', () => {
+    const i = actifs();
+    if (!i) return;
+    remettre(i);
+    apres(i);
+  });
+  actions.append(pause, arreter);
+  pied.prepend(actions);
+  setInterval(() => {
+    const i = actifs();
+    pause.textContent = i && i.etat === 'pause' ? '▶ Reprendre' : '❚❚ Pause';
+  }, 400);
+
+  // ---------- « Paramètres » avec une roue dentée ----------
+  const lienReglages = document.querySelector('#mq-menu [data-entree="reglages"]');
+  if (lienReglages) {
+    lienReglages.querySelector('svg').replaceWith(svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'));
+    lienReglages.querySelector('span').textContent = 'Paramètres';
     document.querySelector('#ecran-reglages h1').textContent = 'Paramètres';
     const renommer = () => {
       const texte = $('vide').textContent;
