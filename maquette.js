@@ -76,6 +76,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
   function allerA(rubrique) {
     limite = PAR_PAGE;
+    delete document.body.dataset.filtres; // les autres rubriques ne restent pas ouvertes
     choisir(rubrique);
     afficherEcran('accueil');
   }
