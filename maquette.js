@@ -221,6 +221,8 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
   function habiller() {
     document.body.dataset.vue = vue();
+    // Toute page autre que l'accueil lui-même : pas de barre latérale, flèche retour.
+    document.body.dataset.plein = String(selection !== 'Toutes');
     document.body.dataset.sansRubriques = String(Boolean(texteCherche()) || selection === 'Tout' || selection === 'Favoris');
     const titre = texteCherche() ? 'Résultats de la recherche'
       : selection === 'Toutes' ? 'Dernières recettes consultées'
