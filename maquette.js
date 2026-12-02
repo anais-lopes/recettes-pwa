@@ -447,30 +447,15 @@
   function ouvrirCuisine() {
     const contenu = contenuLu();
     if (!contenu) return alert('Attends que la recette soit entièrement chargée.');
-    const cle = recetteCourante.id + '|' + JSON.stringify(contenu.etapes);
-    if (!cochees.has(cle)) cochees.set(cle, new Set());
-    const faites = cochees.get(cle);
     cTitre.textContent = $('nom-recette').textContent;
     cIngredients.replaceChildren(...contenu.ingredients.map((t) => creer('li', '', t)));
-    const boutons = contenu.etapes.map((t, i) => {
-      const bouton = creerBouton('mq-c-etape', '', () => {
-        if (faites.has(i)) faites.delete(i);
-        else faites.add(i);
-        majEtapes();
-      });
-      bouton.append(creer('span', '', t));
-      return bouton;
-    });
-    function majEtapes() {
-      const courante = boutons.findIndex((b, i) => !faites.has(i));
-      boutons.forEach((b, i) => {
-        b.setAttribute('aria-pressed', String(faites.has(i)));
-        b.classList.toggle('courante', i === courante);
-      });
-      cCompteur.textContent = (courante === -1 ? boutons.length : courante + 1) + ' / ' + boutons.length;
-    }
-    cEtapes.replaceChildren(...boutons);
-    majEtapes();
+    // Étapes simplement numérotées, sans case à cocher.
+    cEtapes.replaceChildren(...contenu.etapes.map((t, i) => {
+      const etape = creer('div', 'mq-c-etape');
+      etape.append(creer('span', 'mq-c-num', String(i + 1)), creer('span', '', t));
+      return etape;
+    }));
+    bandeMinuteur(false);
     minuteurBouton.classList.add('mq-cache');
     cPied.append(panneau);
     panneau.append(listeMinuteurs);
