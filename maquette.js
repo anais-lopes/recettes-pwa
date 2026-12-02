@@ -514,6 +514,8 @@
   filtre.addEventListener('click', () => {
     const entree = document.querySelector('#mq-menu [data-entree="recherche"]');
     if (entree) entree.click();
+    // Les rubriques sont masquées sur « Recherche » : ce bouton les affiche à la demande.
+    document.body.dataset.filtres = 'ouvert';
   });
   bulle.append(filtre);
 
