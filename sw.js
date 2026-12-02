@@ -12,7 +12,7 @@ const FEUILLE_POLICES = 'https://fonts.googleapis.com/css2?family=Newsreader:ops
 const FICHIERS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './logo.png', './favicon-32.png', './apple-touch-icon.png',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './maquette.js', './theme.css', './theme.js', './gestion.js', './ajout.js',  './favori.js'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './maquette.js', './theme.css', './theme.js', './gestion.js', './ajout.js',  './favori.js', 'photo_recette.js'
 ];
 
 // Les polices sont mises de côté dès l'installation (sans bloquer si elles échouent).
