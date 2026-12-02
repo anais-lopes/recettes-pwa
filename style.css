@@ -448,4 +448,10 @@ body:not([data-vue="accueil"]) .corps-accueil { padding-top: 56px; }
 body.mq[data-ecran="recette"] { padding-left: 0; }
 body.mq[data-ecran="recette"] #mq-menu { display: none; }
 
-
+/* ---------- Accueil : toutes les rubriques en tuiles compactes ---------- */
+#ovales { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.tuile.tuile-rub { min-height: 88px; padding: 10px 6px; gap: 4px; border-radius: 16px; font-size: 14px; }
+.tuile.tuile-rub::after { content: none; }
+.tuile-emoji { font-size: 30px; line-height: 1; }
+.tuile.tuile-rub .icone-rubrique { width: 32px; height: 32px; }
+.tuile-nom { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.15; }
