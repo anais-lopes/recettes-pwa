@@ -262,4 +262,66 @@
     afficherEcran('accueil');
     actualiserListe().then(() => dessinerAccueil()).catch((e) => console.warn(e));
   }
+
+  // ---------- Suggestions : bouton rond en bas à droite + fenêtre de message ----------
+  const MAX_SUGGESTION = 2000;
+  let envoiSuggestion = false;
+
+  const btnSuggestion = creer('button');
+  btnSuggestion.id = 'btn-suggestion';
+  btnSuggestion.type = 'button';
+  btnSuggestion.setAttribute('aria-label', 'Envoyer une suggestion');
+  // Dessin fixe : aucun texte de recette ne passe par innerHTML.
+  btnSuggestion.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  document.body.append(btnSuggestion);
+
+  const fenetreSugg = creer('dialog');
+  fenetreSugg.id = 'fenetre-suggestion';
+  const champSugg = creer('textarea');
+  champSugg.rows = 6;
+  champSugg.maxLength = MAX_SUGGESTION;
+  champSugg.placeholder = 'Une idée, un bug, une recette à ajouter…';
+  const etiqSugg = creer('label', '', 'Ton message');
+  etiqSugg.append(champSugg);
+  const messageSugg = creer('p', 'message');
+  messageSugg.setAttribute('role', 'status');
+  messageSugg.hidden = true;
+  const btnAnnulerSugg = creerBouton('bouton doux', 'Fermer', () => fenetreSugg.close());
+  const btnEnvoyerSugg = creerBouton('bouton principal', 'Envoyer', envoyerSuggestion);
+  const piedSugg = creer('div', 'barre fin');
+  piedSugg.append(btnAnnulerSugg, btnEnvoyerSugg);
+  fenetreSugg.append(creer('h2', '', 'Une suggestion ?'), etiqSugg, messageSugg, piedSugg);
+  document.body.append(fenetreSugg);
+
+  btnSuggestion.addEventListener('click', () => {
+    message(messageSugg);
+    fenetreSugg.showModal();
+    champSugg.focus();
+  });
+  // Échap ne ferme pas la fenêtre pendant l'envoi.
+  fenetreSugg.addEventListener('cancel', (e) => { if (envoiSuggestion) e.preventDefault(); });
+  fenetreSugg.addEventListener('close', () => message(messageSugg));
+
+  async function envoyerSuggestion() {
+    if (envoiSuggestion) return;
+    const texte = champSugg.value.trim();
+    if (!texte) return message(messageSugg, 'Écris d’abord ton message.');
+    if (!enLigne()) return message(messageSugg, 'Pas de connexion : ton message reste ici, réessaie plus tard.');
+    envoiSuggestion = true;
+    btnEnvoyerSugg.disabled = true;
+    btnAnnulerSugg.disabled = true;
+    message(messageSugg, 'Envoi…');
+    try {
+      await source.suggerer(texte);
+      champSugg.value = '';
+      message(messageSugg, 'Merci ! Ton message est envoyé.');
+      setTimeout(() => { if (fenetreSugg.open) fenetreSugg.close(); }, 1500);
+    } catch (e) {
+      message(messageSugg, 'Échec : ' + e.message);
+    } finally {
+      envoiSuggestion = false;
+      btnEnvoyerSugg.disabled = false;
+      btnAnnulerSugg.disabled = false;
+    }
+  }
 })();
