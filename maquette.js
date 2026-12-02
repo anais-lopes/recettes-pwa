@@ -383,7 +383,11 @@
     alerte.hidden = !(prochain || sonne) || visible('recette') || visible('minuteur');
     alerte.textContent = sonne ? '⏰ Le minuteur sonne' : '⏱ ' + temps;
     alerte.classList.toggle('sonne', sonne);
-    cTemps.textContent = temps ? '⏱ ' + temps : '';
+    cTemps.textContent = temps;
+    cChrono.classList.toggle('sonne', sonne);
+    // Quand un minuteur se met à sonner, la bande s'ouvre pour pouvoir l'arrêter.
+    if (sonne && !sonnait && cuisine.open) bandeMinuteur(true);
+    sonnait = sonne;
   }
 
   // ---------- 5. Mode cuisine ----------
