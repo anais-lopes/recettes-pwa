@@ -629,3 +629,12 @@
     return suite;
   };
 })();
+
+// ===== Menu latéral masqué sur la page recette =====
+(function () {
+  const afficherEcranAvant = afficherEcran;
+  afficherEcran = function (nom) {
+    afficherEcranAvant(nom);
+    document.body.dataset.ecran = nom; // le CSS s'en sert pour cacher le menu
+  };
+})();
