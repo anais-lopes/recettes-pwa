@@ -444,8 +444,7 @@
         b.setAttribute('aria-pressed', String(faites.has(i)));
         b.classList.toggle('courante', i === courante);
       });
-      cCompteur.textContent = faites.size + ' / ' + boutons.length + ' faites';
-    }
+    cCompteur.textContent = (courante === -1 ? boutons.length : courante + 1) + ' / ' + boutons.length;    }
     cEtapes.replaceChildren(...boutons);
     majEtapes();
     minuteurBouton.classList.add('mq-cache');
