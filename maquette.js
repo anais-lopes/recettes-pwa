@@ -638,3 +638,88 @@
     document.body.dataset.ecran = nom; // le CSS s'en sert pour cacher le menu
   };
 })();
+
+// ===== Accueil : toutes les rubriques avec une icône ; thème dans les Paramètres ; roue dentée =====
+(function () {
+  // ---------- Icônes des rubriques ----------
+  // Une image du dossier d'images (nom du fichier = nom de la rubrique) passe avant ces emojis.
+  const EMOJIS = [
+    [/a tester/, '🧪'], [/veg/, '🌱'], [/aperitif|apero/, '🥂'],
+    [/entree|salade/, '🥗'], [/soupe|potage|veloute|bouillon/, '🍲'],
+    [/pizza/, '🍕'], [/quiche|tarte|tourte/, '🥧'], [/pate|nouille|lasagne|spaghetti/, '🍝'],
+    [/burger/, '🍔'], [/sandwich|wrap/, '🥪'], [/crepe|gaufre|pancake/, '🥞'],
+    [/cookie|biscuit|sable/, '🍪'], [/anniversaire/, '🎂'], [/gateau|cake|muffin|cupcake|patisserie/, '🍰'],
+    [/glace|sorbet/, '🍨'], [/chocolat/, '🍫'], [/dessert|creme|flan|mousse|entremet/, '🍮'],
+    [/confiture|miel|compote/, '🍯'], [/pain|brioche|levain/, '🍞'], [/viennoiserie|petit dej|brunch/, '🥐'],
+    [/volaille|poulet|dinde|canard/, '🍗'], [/viande|boeuf|porc|veau|agneau|grill|barbecue/, '🥩'],
+    [/crevette|huitre|crustace|coquillage|mer/, '🦐'], [/poisson/, '🐟'],
+    [/gratin|fromage|raclette|fondue/, '🧀'], [/legume/, '🥕'], [/riz|risotto/, '🍚'],
+    [/curry|indien/, '🍛'], [/asiat|japon|sushi|chinois|thai/, '🍣'], [/mexic|tacos/, '🌮'],
+    [/oeuf|omelette/, '🥚'], [/sauce|condiment|marinade/, '🧂'],
+    [/boisson|cocktail|jus|smoothie|limonade/, '🍹'], [/cafe/, '☕'],
+    [/noel|fete|reveillon/, '🎄'], [/fruit|pomme/, '🍎'], [/plat|mijote|tajine|cocotte/, '🥘'],
+    [/autre|divers/, '🍽️']
+  ];
+  const emojiPour = (nom) => {
+    const t = simplifier(nom);
+    const trouve = EMOJIS.find(([motif]) => motif.test(t));
+    return trouve ? trouve[1] : '🍴';
+  };
+
+  // ---------- Tuiles : « Mes favoris » puis toutes les rubriques ----------
+  function tuile(nom, libelle, visuel) {
+    const t = creerBouton('tuile tuile-rub', '', () => {
+      choisir(nom);
+      afficherEcran('accueil');
+    });
+    t.title = libelle;
+    t.append(visuel, creer('span', 'tuile-nom', libelle));
+    return t;
+  }
+
+  dessinerOvales = function () {
+    const tuiles = [tuile('Favoris', 'Mes favoris', creer('span', 'tuile-emoji', '❤️'))];
+    RUBRIQUES.forEach((nom) => {
+      const src = typeof IMAGES !== 'undefined' ? IMAGES[cleImage(nom)] : '';
+      let visuel;
+      if (src) {
+        visuel = creer('img', 'icone-rubrique');
+        visuel.src = src;
+        visuel.alt = '';
+      } else {
+        visuel = creer('span', 'tuile-emoji', emojiPour(nom));
+      }
+      tuiles.push(tuile(nom, nom, visuel));
+    });
+    $('ovales').replaceChildren(...tuiles);
+  };
+
+  // ---------- Roue dentée pour « Paramètres » ----------
+  const lien = document.querySelector('#mq-menu [data-entree="reglages"]');
+  if (lien && lien.querySelector('svg')) {
+    const cadre = document.createElement('span');
+    cadre.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    lien.querySelector('svg').replaceWith(cadre.firstChild);
+  }
+
+  // ---------- Thème : un bouton dans les Paramètres ----------
+  // theme.js réutilise un bouton #btn-theme déjà présent : il ne le met donc plus dans le menu.
+  const panneau = document.querySelector('#ecran-reglages .panneau');
+  if (panneau && !document.getElementById('btn-theme')) {
+    const section = document.createElement('section');
+    section.className = 'outil';
+    const titre = document.createElement('h2');
+    titre.textContent = 'Apparence';
+    const bouton = document.createElement('button');
+    bouton.id = 'btn-theme';
+    bouton.type = 'button';
+    bouton.className = 'bouton contour';
+    const aide = document.createElement('p');
+    aide.className = 'aide';
+    aide.textContent = 'Auto suit le réglage de ton appareil. Touche le bouton pour passer à Clair, puis à Sombre.';
+    section.append(titre, bouton, aide);
+    panneau.querySelector('h1').after(section);
+  }
+
+  dessinerAccueil();
+})();
