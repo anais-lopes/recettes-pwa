@@ -1440,7 +1440,7 @@ async function demarrer() {
   installerServiceWorker();
   try {
     reglages = Object.assign(reglages, await lire('divers', 'reglages'));
-    await appliquerLienOuvert();
+    await appliquerLienActivation();    
     preferences = Object.assign(preferences, await lire('divers', 'preferences'));
     const images = await lire('divers', 'images');
     IMAGES = images ? images.images : {};
