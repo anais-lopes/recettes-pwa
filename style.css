@@ -129,9 +129,6 @@ button.carte { display: flex; flex-direction: column; width: 100%; padding: 0; t
    Gauche : titre, dates, notes, préparation.
    Droite : photo, « Commencer à cuisiner », ingrédients, minuteur.
    ============================================================ */
-body.mq[data-ecran="recette"] { padding-left: 0; }
-body.mq[data-ecran="recette"] #mq-menu { display: none; }
-body.mq[data-ecran="recette"] #mq-alerte { bottom: 16px; }
 #ecran-recette { padding-top: max(14px, env(safe-area-inset-top)); }
 #ecran-recette > .barre { position: relative; z-index: 6; margin: 0 0 16px; }
 
@@ -258,7 +255,6 @@ dialog .groupe { margin-top: 12px; }
 .mq-c-ing li::marker { color: var(--terre); }
 .mq-c-ing ul { padding-left: 20px; }
 .mq-c-titre { display: flex; justify-content: space-between; align-items: baseline; }
-.mq-c-titre > span { display: none; }
 .mq-c-liste { margin: 0; padding-left: 28px; }
 .mq-c-liste li { margin-bottom: 18px; padding-left: 6px; font-size: 21px; line-height: 1.45; }
 .mq-c-liste li::marker { color: var(--terre); font-weight: 600; }
@@ -288,7 +284,6 @@ dialog .groupe { margin-top: 12px; }
   .quatre label:last-child { grid-column: 1 / -1; }
   .outil { padding: 16px; }
 
-  body.mq[data-ecran="recette"] { padding-bottom: 0; }
   .mq-fiche { grid-template-columns: minmax(0, 1fr); }
   .mq-fiche > .mq-col-texte, .mq-fiche > .mq-col-photo { display: contents; }
   .mq-haut { order: 1; }
