@@ -510,3 +510,18 @@ body[data-plein="true"]:not([data-filtres="ouvert"]) .mq-actions-filtres > .mq-l
 .ligne-zoom { display: flex; align-items: center; gap: 10px; }
 .ligne-zoom input[type="range"] { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--olive); }
 .ligne-zoom .mq-icone-bouton { flex-shrink: 0; }
+
+/* ===== Suggestions ===== */
+#btn-suggestion { position: fixed; right: 20px; bottom: 20px; z-index: 35; display: none; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-fond, var(--terre, #AE4F2C)); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+#btn-suggestion svg { width: 26px; height: 26px; }
+body:not([data-ecran]) #btn-suggestion, body[data-ecran="accueil"] #btn-suggestion { display: flex; }
+/* Le rappel du minuteur se décale pour ne pas passer dessous. */
+body:not([data-ecran]) #mq-alerte, body[data-ecran="accueil"] #mq-alerte { bottom: 88px; }
+#fenetre-suggestion textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--sauge); border-radius: 10px; background: var(--carte); color: inherit; font: inherit; font-size: 16px; font-weight: 400; resize: vertical; }
+:root[data-theme="dark"] #fenetre-suggestion textarea { background: var(--champ); color: var(--texte); }
+@media (max-width: 640px) {
+  /* Sur téléphone, le menu est en bas : le bouton passe au-dessus. */
+  #btn-suggestion { bottom: calc(86px + env(safe-area-inset-bottom)); right: 14px; }
+  body:not([data-ecran]) #mq-alerte, body[data-ecran="accueil"] #mq-alerte { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+
