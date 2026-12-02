@@ -456,13 +456,12 @@
     garderEcranAllume();
   }
 
+  cuisine.addEventListener('close', () => {
     minuteurBouton.classList.remove('mq-cache');
     panneau.append(minuteurBouton);
+    colPhoto.append(panneau); // le minuteur revient sous la photo
     if (verrouEcran) verrouEcran.release().catch(() => {});
     verrouEcran = null;
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && cuisine.open) garderEcranAllume();
   });
 
   setInterval(suivreMinuteurs, 500);
