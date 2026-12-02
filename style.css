@@ -475,8 +475,7 @@ body[data-vue="accueil"] #cartes { display: none; }
 
 
 /* Page d'une rubrique (ou Recherche, Favoris, Historique) : pas de barre latérale, flèche retour en haut à gauche */
-.mq-retour-haut { display: none; position: absolute; z-index: 3; top: 24px; left: 32px; min-height: 48px; }
-body[data-plein="true"] .mq-retour-haut { display: inline-flex; }
+.mq-retour-haut { display: none; position: fixed; z-index: 20; top: 24px; left: 32px; min-height: 48px; box-shadow: 0 4px 14px rgba(110,70,40,.25); }body[data-plein="true"] .mq-retour-haut { display: inline-flex; }
 body.mq[data-plein="true"][data-ecran="accueil"] #mq-menu { display: none; }
 body.mq[data-plein="true"][data-ecran="accueil"] { padding-left: 0; }
 /* Pas de puces des autres rubriques (le bouton filtre de la barre de recherche peut les rouvrir) */
