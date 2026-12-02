@@ -108,6 +108,13 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     delete document.body.dataset.filtres;
   }, true);
   document.body.append(menuLateral);
+  // Pages « liste » (rubrique, recherche, favoris, historique) : plus de barre latérale, mais une flèche retour.
+  const retourHaut = creerBouton('bouton contour mq-icone-bouton mq-retour-haut', '←', () => {
+    $('recherche').value = '';
+    allerA('Toutes');
+  });
+  retourHaut.setAttribute('aria-label', 'Retour à l’accueil');
+  $('ecran-accueil').prepend(retourHaut);
 
   // ---------- 2. Accueil ----------
   const bulle = $('recherche').closest('.bulle-recherche');
