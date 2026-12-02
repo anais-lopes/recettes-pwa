@@ -407,3 +407,32 @@ button.carte { padding: 8px; }
 #ecran-ajout textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--ligne); border-radius: 12px; background: var(--champ); color: var(--texte); font-size: 16px; font-weight: 400; resize: vertical; }
 #ecran-ajout .apercu { width: 100%; max-width: 360px; margin: 8px 0 12px; border-radius: 14px; }
 #ecran-ajout .enregistrer { width: 100%; margin-top: 20px; }
+
+
+/* ---------- Page recette : deux colonnes (photo à gauche, préparation à droite) ---------- */
+@media (min-width: 641px) {
+  .mq-fiche { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px 36px; }
+}
+
+/* Photo : rectangle aux coins arrondis, sans cadre */
+.mq-col-photo > .carte { margin: 16px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mq-col-photo .photo { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 16px; box-shadow: none; }
+
+/* Bouton : même largeur que la photo, sans triangle */
+#mq-cuisiner::before { content: none; }
+#mq-cuisiner { width: 100%; margin-top: 16px; }
+
+/* Ingrédients sous le bouton */
+.mq-col-photo > .ingredients { margin: 16px 0 0; padding: 4px 20px 10px; border: 1px solid var(--ligne); border-radius: 18px; background: var(--carte); }
+.mq-col-photo > .ingredients > h2 { display: block; }
+
+/* Colonne de droite : notes puis préparation (le titre « Préparation » redevient visible) */
+.mq-col-texte .mq-preparation > h2 { display: block; margin: 0 0 12px; }
+.mq-col-texte > .note { margin: 0 0 18px; }
+
+@media (max-width: 640px) {
+  .mq-fiche > .mq-col-texte, .mq-fiche > .mq-col-photo { display: block; }
+  .mq-col-photo > .carte { max-width: none; margin: 16px 0 0; }
+  .mq-col-photo .photo { aspect-ratio: 3 / 2; }
+  .mq-col-texte { margin-top: 8px; }
+}
