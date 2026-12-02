@@ -478,27 +478,25 @@
 
 // ===== Retouches du 1er décembre : à garder tout à la fin =====
 (function () {
-  // ---------- Ingrédients et préparation sur la même page ----------
+  // ---------- Page recette en deux colonnes ----------
+  // Gauche : titre, notes, préparation.
+  // Droite : photo, « Commencer à cuisiner », ingrédients, minuteur.
   const fiche = document.querySelector('.mq-fiche');
+  const colTexte = fiche.querySelector('.mq-col-texte');
+  const colPhoto = fiche.querySelector('.mq-col-photo');
   const ingredients = $('liste-ingredients').closest('.ingredients');
   const preparation = $('liste-etapes').parentElement;
   const montrerTout = () => {
     ingredients.hidden = false;
     preparation.hidden = false;
   };
-  const lecture = document.createElement('div');
-  lecture.className = 'mq-lecture';
   const onglets = fiche.querySelector('.mq-onglets');
   const etat = onglets.nextElementSibling; // message de chargement ou d'erreur
-  lecture.append(etat, ingredients, preparation);
   onglets.remove();
-
-  const actions = document.createElement('div');
-  actions.className = 'mq-actions';
   const panneau = fiche.querySelector('.mq-minuteur');
-  actions.append($('mq-cuisiner'), panneau);
-  fiche.querySelector('.mq-haut').append(actions);
-  fiche.append(lecture);
+  $('mq-cuisiner').textContent = 'Commencer à cuisiner'; // sans la flèche
+  colTexte.append(etat, preparation);                    // le titre et les notes sont déjà en premier
+  colPhoto.append($('mq-cuisiner'), ingredients, panneau); // la photo est déjà en premier
   fiche.classList.add('mq-v2');
   montrerTout();
 
@@ -508,7 +506,6 @@
     montrerTout();
     return suite;
   };
-
   // ---------- Menu latéral masqué sur une recette ----------
   const afficherEcranAvant = afficherEcran;
   afficherEcran = function (nom) {
