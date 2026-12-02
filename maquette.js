@@ -511,51 +511,51 @@
   });
   bulle.append(filtre);
 
-  // ---------- « Idée du jour » ----------
-  const entete = $('mq-voir-tout').parentElement;
-  const idee = document.createElement('section');
-  idee.className = 'mq-idee';
-  const titreIdee = document.createElement('h2');
-  titreIdee.textContent = 'Idée du jour ✨';
-  const carteIdee = creerBouton('mq-idee-carte', '', () => {});
-  idee.append(titreIdee, carteIdee);
-  entete.before(idee);
+  // // ---------- « Idée du jour » ----------
+  // const entete = $('mq-voir-tout').parentElement;
+  // const idee = document.createElement('section');
+  // idee.className = 'mq-idee';
+  // const titreIdee = document.createElement('h2');
+  // titreIdee.textContent = 'Idée du jour ✨';
+  // const carteIdee = creerBouton('mq-idee-carte', '', () => {});
+  // idee.append(titreIdee, carteIdee);
+  // entete.before(idee);
 
-  let tour = 0;
-  async function majIdee() {
-    const numero = ++tour;
-    const accueil = selection === 'Toutes' && !$('recherche').value.trim();
-    const liste = [...RECETTES].sort((a, b) => (a.id < b.id ? -1 : 1));
-    idee.hidden = !accueil || !liste.length;
-    if (idee.hidden) return;
-    const r = liste[Math.floor(Date.now() / 86400000) % liste.length]; // change chaque jour
-    const [photo, texte] = await Promise.all([
-      lire('photos', r.id).catch(() => null),
-      lire('textes', r.id).catch(() => null)
-    ]);
-    if (numero !== tour) return;
-    const cle = [r.id, photo && photo.src ? 1 : 0, texte ? 1 : 0].join('|');
-    if (carteIdee.dataset.cle === cle) return;
-    carteIdee.dataset.cle = cle;
-    carteIdee.onclick = () => ouvrirRecette(r);
+  // let tour = 0;
+  // async function majIdee() {
+  //   const numero = ++tour;
+  //   const accueil = selection === 'Toutes' && !$('recherche').value.trim();
+  //   const liste = [...RECETTES].sort((a, b) => (a.id < b.id ? -1 : 1));
+  //   idee.hidden = !accueil || !liste.length;
+  //   if (idee.hidden) return;
+  //   const r = liste[Math.floor(Date.now() / 86400000) % liste.length]; // change chaque jour
+  //   const [photo, texte] = await Promise.all([
+  //     lire('photos', r.id).catch(() => null),
+  //     lire('textes', r.id).catch(() => null)
+  //   ]);
+  //   if (numero !== tour) return;
+  //   const cle = [r.id, photo && photo.src ? 1 : 0, texte ? 1 : 0].join('|');
+  //   if (carteIdee.dataset.cle === cle) return;
+  //   carteIdee.dataset.cle = cle;
+  //   carteIdee.onclick = () => ouvrirRecette(r);
 
-    const corps = creer('span', 'mq-idee-corps');
-    corps.append(creer('span', 'titre-carte', decouperNom(r.nom).nom));
-    const infos = creer('span', 'infos-carte');
-    if (texte && texte.data.temps) infos.append(creerInfo('horloge', texte.data.temps));
-    if (texte && texte.data.personnes) infos.append(creerInfo('personne', texte.data.personnes));
-    corps.append(infos);
-    const image = creer('span', 'mq-idee-photo');
-    if (photo && photo.src) mettreImage(image, photo.src);
-    carteIdee.replaceChildren(corps, image, creer('span', 'mq-idee-fleche', '›'));
-  }
+  //   const corps = creer('span', 'mq-idee-corps');
+  //   corps.append(creer('span', 'titre-carte', decouperNom(r.nom).nom));
+  //   const infos = creer('span', 'infos-carte');
+  //   if (texte && texte.data.temps) infos.append(creerInfo('horloge', texte.data.temps));
+  //   if (texte && texte.data.personnes) infos.append(creerInfo('personne', texte.data.personnes));
+  //   corps.append(infos);
+  //   const image = creer('span', 'mq-idee-photo');
+  //   if (photo && photo.src) mettreImage(image, photo.src);
+  //   carteIdee.replaceChildren(corps, image, creer('span', 'mq-idee-fleche', '›'));
+  // }
 
-  const dessinerCartesAvant = dessinerCartes;
-  dessinerCartes = function () {
-    dessinerCartesAvant();
-    majIdee();
-  };
-  majIdee();
+  // const dessinerCartesAvant = dessinerCartes;
+  // dessinerCartes = function () {
+  //   dessinerCartesAvant();
+  //   majIdee();
+  // };
+  // majIdee();
 
   // ---------- Mode cuisine : Pause et « Arrêter le minuteur » ----------
   const pied = document.querySelector('.mq-c-pied');
