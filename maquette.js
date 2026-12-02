@@ -592,3 +592,40 @@
     renommer();
   }
 })();
+
+// ===== Page recette : photo, bouton, ingrédients, minuteur à gauche ; notes et préparation à droite =====
+(function () {
+  const fiche = document.querySelector('.mq-fiche');
+  const colTexte = fiche.querySelector('.mq-col-texte');   // devient la colonne de droite
+  const colPhoto = fiche.querySelector('.mq-col-photo');   // devient la colonne de gauche
+  const haut = colTexte.querySelector('.mq-haut');
+  const onglets = fiche.querySelector('.mq-onglets');
+  const ingredients = $('liste-ingredients').closest('.ingredients');
+  const preparation = $('liste-etapes').parentElement;
+  const note = $('bloc-note');
+  const etat = $('message-recette');
+  const panneau = fiche.querySelector('.mq-minuteur');
+
+  onglets.remove(); // plus d'onglets : tout est visible
+
+  // Gauche : titre, infos, dates, puis (déjà dans l'ordre) photo et bouton, ingrédients, minuteur.
+  colPhoto.prepend(haut);
+  panneau.before(ingredients);
+  // Droite : notes, message de chargement, préparation.
+  colTexte.replaceChildren(note, etat, preparation);
+  // La colonne de gauche passe en premier.
+  fiche.prepend(colPhoto);
+
+  const montrerTout = () => {
+    ingredients.hidden = false;
+    preparation.hidden = false;
+  };
+  montrerTout();
+
+  const ouvrirRecetteAvant = ouvrirRecette;
+  ouvrirRecette = function (recette) {
+    const suite = ouvrirRecetteAvant(recette);
+    montrerTout();
+    return suite;
+  };
+})();
