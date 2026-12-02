@@ -1,367 +1,594 @@
-// ============================================================
-//  Pwa.gs : service pour l'appli hors ligne, avec accès par personne.
-//  NE PAS mettre dans le dépôt public GitHub Pages.
-// ============================================================
+// ===== Style « maquette » : menu latéral, accueil, Voir tout, minuteur, mode cuisine =====
+// Chargé APRÈS app.js, AVANT gestion.js, ajout.js et favori.js.
+(function () {
+  const PWA = typeof RECETTES !== 'undefined';
+  const PAR_PAGE = 60;
+  let limite = PAR_PAGE;
 
-const PWA_CLE_JETON = 'JETON_PWA';   // ancien jeton unique (transition)
-const PWA_CLE_ACCES = 'ACCES_PWA';   // accès par personne : { empreinte : { nom, role, cree, dernier } }
-const PWA_FORMAT_TEXTE = 't1';       // à changer si le découpage des recettes change
-const PWA_BUDGET_MS = 40000;         // durée maximale d'un lot de textes
-const PWA_LOT_MAX = 25;
-
-// À REMPLIR UNE FOIS : sert à fabriquer les liens d'activation.
-const URL_PWA = ' https://anais-lopes.github.io/recettes-pwa/';
-const URL_SOURCE = 'https://script.google.com/macros/s/AKfycbzB5pyVJP-tfe4X7EpJu98Wpl6VF47Dp0ENhULwnwU8E63vvcHTqalgl3M3plHOVj_UuQ/exec'; 
-
-// Actions autorisées par rôle.
-const ROLES_PWA = {
-  lecture: ['liste', 'textes', 'photo', 'images'],
-  ecriture: ['liste', 'textes', 'photo', 'images', 'preparer', 'modifier', 'supprimer', 'ajouter', 'importer', 'lirephoto', 'favori']
-};
-
-// Qui fait la demande en cours (lu par le journal des modifications).
-let ACTEUR_ = '';
-
-// La page de ton appli actuelle n'est servie qu'à toi (voir doGet dans Code.gs).
-function estProprietaire_() {
-  const visiteur = Session.getActiveUser().getEmail();
-  return Boolean(visiteur) && visiteur === Session.getEffectiveUser().getEmail();
-}
-
-// ---------- Accès par personne ----------
-function pwaHacheJeton_(jeton) {
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, jeton, Utilities.Charset.UTF_8)
-    .map((b) => ('0' + (b & 255).toString(16)).slice(-2)).join('');
-}
-
-function pwaLireAcces_() {
-  try {
-    return JSON.parse(PropertiesService.getScriptProperties().getProperty(PWA_CLE_ACCES) || '{}');
-  } catch (e) {
-    return {};
-  }
-}
-
-function pwaEcrireAcces_(acces) {
-  PropertiesService.getScriptProperties().setProperty(PWA_CLE_ACCES, JSON.stringify(acces));
-}
-
-function pwaAvecVerrou_(action) {
-  const verrou = LockService.getScriptLock();
-  verrou.waitLock(10000);
-  try {
-    return action();
-  } finally {
-    verrou.releaseLock();
-  }
-}
-
-// Renvoie { cle, nom, role } ou null si le jeton est inconnu ou révoqué.
-function pwaIdentifier_(jeton) {
-  if (!jeton || typeof jeton !== 'string') return null;
-  const empreinte = pwaHacheJeton_(jeton);
-  const acces = pwaLireAcces_()[empreinte];
-  if (acces && ROLES_PWA[acces.role]) return { cle: empreinte, nom: acces.nom, role: acces.role };
-  const ancien = PropertiesService.getScriptProperties().getProperty(PWA_CLE_JETON);
-  if (ancien && jeton === ancien) return { cle: null, nom: 'ancien jeton', role: 'ecriture' };
-  return null;
-}
-
-// Retient la date de dernière utilisation (au plus une écriture par heure et par personne).
-function pwaNoterUsage_(acces) {
-  if (!acces.cle) return;
-  try {
-    const verrou = LockService.getScriptLock();
-    if (!verrou.tryLock(2000)) return;
-    try {
-      const tous = pwaLireAcces_();
-      const a = tous[acces.cle];
-      if (!a || Date.now() - (a.dernier || 0) < 3600000) return;
-      a.dernier = Date.now();
-      pwaEcrireAcces_(tous);
-    } finally {
-      verrou.releaseLock();
+  // ---------- Les différences entre les deux applis ----------
+  const toutesLesRecettes = () => (PWA ? RECETTES : ouvertes);
+  const idsConsultees = () => (PWA ? preferences.historique : historique);
+  const favorites = () => (typeof epinglees === 'function' ? epinglees() : epinglees);
+  function fixerFavorites(liste) {
+    if (PWA) {
+      preferences.epinglees = liste;
+      sauverPreferences();
+    } else {
+      epinglees = liste;
+      sauver();
     }
-  } catch (e) {
-    console.warn('Usage non noté : ' + e.message);
   }
-}
-
-// ---------- À LANCER DEPUIS L'ÉDITEUR : gérer les accès ----------
-
-// Modifie NOM et ROLE, lance, puis lis le lien dans le journal d'exécution.
-// Le lien n'est affiché qu'une fois : envoie-le par message privé.
-function creerAcces() {
-  const NOM = 'Test';
-  const ROLE = 'lecture';   // 'lecture' ou 'ecriture'
-
-  if (!NOM.trim()) throw new Error('Écris un nom.');
-  if (!ROLES_PWA[ROLE]) throw new Error('Le rôle doit être « lecture » ou « ecriture ».');
-  if (!URL_PWA || !URL_SOURCE) throw new Error('Remplis URL_PWA et URL_SOURCE en haut de Pwa.gs.');
-  const jeton = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  pwaAvecVerrou_(() => {
-    const acces = pwaLireAcces_();
-    const existe = Object.keys(acces).some((k) => acces[k].nom.toLowerCase() === NOM.trim().toLowerCase());
-    if (existe) throw new Error('Un accès porte déjà ce nom. Révoque-le d’abord, ou choisis un autre nom.');
-    acces[pwaHacheJeton_(jeton)] = { nom: NOM.trim(), role: ROLE, cree: Date.now(), dernier: 0 };
-    pwaEcrireAcces_(acces);
-  });
-  const lien = URL_PWA.replace(/#.*$/, '') + '#a=' + encodeURIComponent(URL_SOURCE) + '&j=' + jeton;
-  Logger.log('Accès « ' + NOM.trim() + ' » (' + ROLE + ') créé.\nLien d’activation à envoyer :\n' + lien);
-}
-
-function listerAcces() {
-  const acces = pwaLireAcces_();
-  const format = (t) => (t ? Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : 'jamais');
-  const lignes = Object.keys(acces).map((k) =>
-    '• ' + acces[k].nom + ' : ' + acces[k].role + ' (créé ' + format(acces[k].cree) + ', dernier usage ' + format(acces[k].dernier) + ')');
-  if (PropertiesService.getScriptProperties().getProperty(PWA_CLE_JETON)) {
-    lignes.push('• ANCIEN JETON UNIQUE encore actif (écriture) : lance revoquerAncienJeton quand tous les appareils sont passés au nouveau système.');
-  }
-  Logger.log(lignes.length ? lignes.join('\n') : 'Aucun accès.');
-}
-
-function revoquerAcces() {
-  const NOM = 'Test';
-  pwaAvecVerrou_(() => {
-    const acces = pwaLireAcces_();
-    const cles = Object.keys(acces).filter((k) => acces[k].nom.toLowerCase() === NOM.trim().toLowerCase());
-    if (!cles.length) throw new Error('Aucun accès à ce nom. Lance listerAcces.');
-    cles.forEach((k) => delete acces[k]);
-    pwaEcrireAcces_(acces);
-  });
-  Logger.log('Accès « ' + NOM + ' » révoqué : son jeton est refusé dès la prochaine requête.');
-}
-
-function changerRoleAcces() {
-  const NOM = 'Maman';
-  const ROLE = 'lecture';   // 'lecture' ou 'ecriture'
-  if (!ROLES_PWA[ROLE]) throw new Error('Le rôle doit être « lecture » ou « ecriture ».');
-  pwaAvecVerrou_(() => {
-    const acces = pwaLireAcces_();
-    const cles = Object.keys(acces).filter((k) => acces[k].nom.toLowerCase() === NOM.trim().toLowerCase());
-    if (!cles.length) throw new Error('Aucun accès à ce nom. Lance listerAcces.');
-    cles.forEach((k) => { acces[k].role = ROLE; });
-    pwaEcrireAcces_(acces);
-  });
-  Logger.log('Accès « ' + NOM + ' » : rôle ' + ROLE + '.');
-}
-
-// À lancer une fois que ton propre appareil utilise un nouvel accès.
-function revoquerAncienJeton() {
-  PropertiesService.getScriptProperties().deleteProperty(PWA_CLE_JETON);
-  Logger.log('Ancien jeton unique supprimé.');
-}
-
-// ---------- Réception des demandes ----------
-function doPost(e) {
-  try {
-    // Sécurité : sans la protection de doGet, un déploiement public exposerait toute ton appli.
-    if (String(doGet).indexOf('estProprietaire_') === -1) {
-      throw new Error('Service désactivé : protège d’abord la fonction doGet dans Code.gs.');
-    }
-    const demande = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const acces = pwaIdentifier_(demande.jeton);
-    if (!acces) return pwaReponse_({ ok: false, code: 'jeton', erreur: 'Accès refusé ou révoqué.' });
-
-    const actions = {
-      liste: () => pwaListe_(),
-      textes: () => pwaTextes_(demande.ids),
-      photo: () => pwaPhoto_(demande.id),
-      images: () => pwaImages_(),
-      preparer: () => preparerModification(pwaId_(demande.id)),
-      modifier: () => modifierRecette(pwaDonneesModif_(demande.donnees)),
-      supprimer: () => { supprimerRecette(pwaId_(demande.id)); return {}; },
-      ajouter: () => enregistrerRecette(pwaDonneesAjout_(demande.donnees)),
-      importer: () => importerRecette(String(demande.url || '')),
-      lirephoto: () => importerDepuisPhoto(String(demande.src || '')),
-      favori: () => ({ avertissement: definirFavori(pwaId_(demande.id), demande.valeur === true) })
-    };
-    if (!Object.prototype.hasOwnProperty.call(actions, demande.action)) throw new Error('Demande inconnue.');
-    if (ROLES_PWA[acces.role].indexOf(demande.action) === -1) {
-      return pwaReponse_({ ok: false, code: 'droit', erreur: 'Ton accès est en lecture seule.' });
-    }
-
-    ACTEUR_ = acces.nom;
-    const resultat = actions[demande.action]();
-    if (['modifier', 'supprimer', 'ajouter'].indexOf(demande.action) !== -1) {
-      CacheService.getScriptCache().remove('PWA_N'); // la liste des noms est à refaire
-    }
-    pwaNoterUsage_(acces);
-    return pwaReponse_({ ok: true, donnees: resultat });
-  } catch (erreur) {
-    console.warn(erreur.stack || erreur.message);
-    return pwaReponse_({ ok: false, code: 'erreur', erreur: erreur.message });
-  }
-}
-
-function pwaReponse_(objet) {
-  return ContentService.createTextOutput(JSON.stringify(objet)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function pwaId_(id) {
-  if (typeof id !== 'string' || !id) throw new Error('Recette invalide.');
-  return id;
-}
-
-// On ne transmet que les champs attendus, avec le bon type.
-function pwaDonneesModif_(d) {
-  d = d || {};
-  return {
-    id: pwaId_(d.id),
-    titre: String(d.titre || ''),
-    rubriques: Array.isArray(d.rubriques) ? d.rubriques.filter((r) => typeof r === 'string') : [],
-    texte: String(d.texte || ''),
-    note: String(d.note || ''),
-    empreinte: String(d.empreinte || '')
+  const contenuLu = () => (PWA ? contenuCourant : (recetteCourante && recetteCourante.lue ? recetteCourante : null));
+  const consultees = () => {
+    const parId = new Map(toutesLesRecettes().map((r) => [r.id, r]));
+    return idsConsultees().map((id) => parId.get(id)).filter(Boolean);
   };
-}
+  const texteCherche = () => $('recherche').value.trim();
+  const visible = (nom) => Boolean($('ecran-' + nom)) && !$('ecran-' + nom).hidden;
 
-function pwaDonneesAjout_(d) {
-  d = d || {};
-  const texte = (v) => String(v || '');
-  const p = d.photo;
-  return {
-    titre: texte(d.titre),
-    rubriques: Array.isArray(d.rubriques) ? d.rubriques.filter((r) => typeof r === 'string') : [],
-    personnes: texte(d.personnes),
-    temps: texte(d.temps),
-    ingredients: texte(d.ingredients),
-    preparation: texte(d.preparation),
-    note: texte(d.note),
-    source: texte(d.source),
-    photo: p && typeof p.src === 'string' ? { src: p.src, largeur: Number(p.largeur), hauteur: Number(p.hauteur) } : null
+  // ---------- Dessins (fixes : aucun texte de recette ne passe par innerHTML) ----------
+  const DESSINS = {
+    accueil: '<path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/>',
+    recherche: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    favoris: '<path d="M12 20S3 14.5 3 8.5C3 5.5 5.3 4 7.5 4c2 0 3.5 1.2 4.5 2.8C13 5.2 14.5 4 16.5 4 18.7 4 21 5.5 21 8.5 21 14.5 12 20 12 20z"/>',
+    historique: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    ajouter: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    utile: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    reglages: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    rubrique: '<path d="M4 4v6a3 3 0 006 0V4M7 4v16M17 4c-2 2-3 5-3 8h3v8"/>'
   };
-}
-// ---------- Liste ----------
-function pwaListe_() {
-  const donnees = listerRecettes();
-  const proprietes = PropertiesService.getUserProperties().getProperties();
-  const ajouts = donnees.recettes.some((r) => !r.ajout) ? pwaDatesAjout_() : {};
-  const recettes = donnees.recettes.map((r) => ({
-    id: r.id,
-    nom: r.nom,
-    rubriques: r.rubriques,
-    favori: r.favori,
-    modif: r.modif,
-    ajout: r.ajout || ajouts[r.id] || '',
-    vTexte: [PWA_FORMAT_TEXTE, r.modif, pwaHache_(proprietes['NOTE_' + r.id] || '')].join('|'),
-    vPhoto: r.version
+  function dessin(cle, classe) {
+    const cadre = creer('span');
+    cadre.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DESSINS[cle] + '</svg>';
+    const svg = cadre.firstChild;
+    if (classe) svg.setAttribute('class', classe);
+    return svg;
+  }
+
+  document.body.classList.add('mq');
+
+  // ---------- 1. Menu latéral ----------
+  const menuLateral = creer('nav');
+  menuLateral.id = 'mq-menu';
+  menuLateral.setAttribute('aria-label', 'Menu principal');
+  const entete = document.querySelector('#ecran-accueil .barre-haut');
+  const ancienAccueil = $('btn-accueil');
+  const zoneAncienMenu = $('btn-menu').closest('.zone-menu');
+  const minuteurBouton = $('btn-minuteur');
+
+  function entree(cle, nom, action) {
+    const bouton = creerBouton('', '', action);
+    bouton.append(dessin(cle), creer('span', '', nom));
+    bouton.dataset.entree = cle;
+    return bouton;
+  }
+
+  // Évite de perdre une modification en cours en touchant le menu.
+  function peutQuitter() {
+    if (!PWA && typeof gestionOccupee !== 'undefined' && gestionOccupee) return false;
+    if (visible('modif') && !confirm('Quitter la modification sans enregistrer ?')) return false;
+    if (visible('ajout') && typeof abandonnerLecture === 'function') abandonnerLecture();
+    return true;
+  }
+
+  function allerA(rubrique) {
+    limite = PAR_PAGE;
+    choisir(rubrique);
+    afficherEcran('accueil');
+  }
+
+  menuLateral.append(
+    entree('accueil', 'Accueil', () => allerA('Toutes')),
+    entree('recherche', 'Recherche', () => { allerA('Tout'); $('recherche').focus(); }),
+    entree('favoris', 'Favoris', () => allerA('Favoris')),
+    entree('historique', 'Historique', () => allerA('Historique'))
+  );
+
+  // Tes boutons existants sont déplacés : ils gardent leur action.
+  [['btn-ajouter', 'ajouter', 'Ajouter'], ['btn-utile', 'utile', 'Utile'], ['btn-reglages', 'reglages', 'Réglages']]
+    .forEach(([id, cle, nom]) => {
+      const bouton = $(id);
+      if (!bouton) return;
+      bouton.className = '';
+      bouton.replaceChildren(dessin(cle), creer('span', '', nom));
+      bouton.dataset.entree = cle;
+      menuLateral.append(bouton);
+    });
+  menuLateral.addEventListener('click', (e) => {
+    if (e.target.closest('button') && !peutQuitter()) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  document.body.append(menuLateral);
+
+  // ---------- 2. Accueil ----------
+  const bulle = $('recherche').closest('.bulle-recherche');
+  const corps = bulle.parentElement;
+  $('recherche').placeholder = 'Rechercher une recette…';
+  // Les anciens titres « Rubriques » et le menu déroulant disparaissent de l'accueil.
+  Array.from(corps.querySelectorAll('.titre-orne')).forEach((t) => {
+    if (!t.contains($('titre-liste'))) t.classList.add('mq-cache');
+  });
+  zoneAncienMenu.classList.add('mq-cache');
+  ancienAccueil.classList.add('mq-cache');
+
+  const bonjour = creer('div', 'mq-bonjour');
+  bonjour.append(creer('h2', '', 'Bonjour !'), creer('p', '', 'Quelle recette te fait envie aujourd’hui ?'));
+  corps.insertBefore(bonjour, bulle);
+  bulle.after($('ovales'));
+
+  const enteteListe = creer('div', 'mq-entete-liste');
+  const voirTout = creerBouton('mq-lien', 'Voir tout →', () => allerA('Tout'));
+  voirTout.id = 'mq-voir-tout';
+  enteteListe.append($('titre-liste').closest('.titre-orne'), voirTout);
+
+  const filtres = creer('div');
+  filtres.id = 'mq-filtres';
+  const puces = creer('div', 'mq-puces');
+  const plusRubriques = creerBouton('mq-lien', 'Toutes les rubriques ▾', () => {
+    const ouvert = puces.classList.toggle('ouvert');
+    plusRubriques.textContent = ouvert ? 'Réduire les rubriques ▴' : 'Toutes les rubriques ▾';
+  });
+  const epingler = creerBouton('bouton doux', '', () => {
+    fixerFavorites([...favorites(), selection]);
+    dessinerAccueil();
+  });
+  epingler.id = 'mq-epingler';
+  const actionsFiltres = creer('div', 'mq-actions-filtres');
+  actionsFiltres.append(plusRubriques, epingler, $('btn-retirer'));
+  filtres.append(puces, actionsFiltres);
+
+  const barreTri = document.querySelector('.barre-tri');
+  $('ovales').after(filtres, enteteListe);
+  if (barreTri) enteteListe.after(barreTri);
+
+  const plus = creerBouton('bouton contour', 'Afficher plus de recettes', () => {
+    limite += PAR_PAGE;
+    dessinerCartes();
+  });
+  plus.id = 'mq-plus';
+  $('vide').after(plus);
+  if ($('btn-photos')) plus.after($('btn-photos'));
+
+  // Tout ce qui reste de l'ancienne barre (titre et logo) va en haut du menu.
+  if (entete) {
+    const liens = entete.querySelector('.barre-liens');
+    if (liens) liens.classList.add('mq-cache');
+    menuLateral.prepend(entete);
+  }
+
+  // Les tuiles : « Mes favoris », tes rubriques favorites, « Historique ».
+  dessinerOvales = function () {
+    const tuiles = ['Favoris', ...favorites(), 'Historique'].map((nom) => {
+      const tuile = creerBouton('tuile', '', () => allerA(nom));
+      const special = nom === 'Favoris' || nom === 'Historique';
+      const src = typeof IMAGES !== 'undefined' && !special ? IMAGES[cleImage(nom)] : '';
+      if (src) {
+        const image = creer('img', 'icone-rubrique');
+        image.src = src;
+        image.alt = '';
+        tuile.append(image);
+      } else {
+        tuile.append(dessin(nom === 'Favoris' ? 'favoris' : nom === 'Historique' ? 'historique' : 'rubrique', 'mq-icone'));
+      }
+      tuile.append(creer('span', '', nom === 'Favoris' ? 'Mes favoris' : nom));
+      return tuile;
+    });
+    $('ovales').replaceChildren(...tuiles);
+  };
+
+  const recettesAfficheesBase = recettesAffichees;
+  recettesAffichees = function () {
+    if (!texteCherche()) {
+      if (selection === 'Toutes') return consultees().slice(0, 12);
+      if (selection === 'Historique') return consultees();
+      if (selection === 'Tout') return trier(toutesLesRecettes()).slice(0, limite);
+    }
+    return recettesAfficheesBase();
+  };
+
+  const vue = () => (texteCherche() ? 'liste'
+    : selection === 'Toutes' ? 'accueil'
+      : selection === 'Historique' ? 'historique' : 'liste');
+
+  function marquerMenu() {
+    let actif = '';
+    if (visible('accueil')) {
+      actif = texteCherche() || selection === 'Tout' ? 'recherche'
+        : selection === 'Toutes' ? 'accueil'
+          : selection === 'Favoris' ? 'favoris'
+            : selection === 'Historique' ? 'historique' : 'recherche';
+    } else if (visible('ajout')) actif = 'ajouter';
+    else if (visible('utile')) actif = 'utile';
+    else if (visible('reglages')) actif = 'reglages';
+    menuLateral.querySelectorAll('[data-entree]').forEach((b) => b.classList.toggle('mq-actif', b.dataset.entree === actif));
+  }
+
+  function habiller() {
+    document.body.dataset.vue = vue();
+    const titre = texteCherche() ? 'Résultats de la recherche'
+      : selection === 'Toutes' ? 'Dernières recettes consultées'
+        : selection === 'Tout' ? 'Toutes les recettes' : selection;
+    if ($('titre-liste').textContent !== titre) $('titre-liste').textContent = titre;
+
+    puces.replaceChildren(...['Tout', 'Favoris', ...RUBRIQUES].map((nom) => {
+      const active = !texteCherche() && selection === nom;
+      const puce = creerBouton('mq-puce' + (active ? ' actif' : ''), nom === 'Tout' ? 'Toutes' : nom, () => allerA(nom));
+      puce.setAttribute('aria-pressed', String(active));
+      return puce;
+    }));
+    const estRubrique = !texteCherche() && RUBRIQUES.includes(selection);
+    const dejaFavorite = favorites().includes(selection);
+    const complet = favorites().length >= 4;
+    epingler.hidden = !estRubrique || dejaFavorite;
+    epingler.disabled = complet;
+    epingler.textContent = complet ? '4 rubriques favorites maximum' : '☆ Mettre sur l’accueil';
+    $('btn-retirer').hidden = !estRubrique || !dejaFavorite;
+
+    if (barreTri) barreTri.hidden = vue() === 'accueil' || vue() === 'historique';
+    plus.hidden = !(selection === 'Tout' && !texteCherche() && toutesLesRecettes().length > limite);
+    if (toutesLesRecettes().length) {
+      $('vide').textContent = vue() === 'accueil' || vue() === 'historique'
+        ? 'Les recettes que tu ouvres apparaîtront ici.' : 'Aucune recette à afficher.';
+    }
+    marquerMenu();
+  }
+
+  const dessinerCartesBase = dessinerCartes;
+  dessinerCartes = function () {
+    dessinerCartesBase();
+    habiller();
+  };
+  const dessinerAccueilBase = dessinerAccueil;
+  dessinerAccueil = function () {
+    dessinerAccueilBase();
+    habiller();
+  };
+  $('recherche').addEventListener('input', habiller);
+
+  // ---------- 3. Page recette ----------
+  const page = $('ecran-recette');
+  const fiche = creer('div', 'mq-fiche');
+  const colTexte = creer('div', 'mq-col-texte');
+  const colPhoto = creer('div', 'mq-col-photo');
+  const haut = creer('div', 'mq-haut');
+  const sectionIngredients = $('liste-ingredients').closest('.ingredients');
+  const sectionPreparation = $('liste-etapes').parentElement;
+  sectionPreparation.classList.add('mq-preparation');
+  const anciennesColonnes = page.querySelector('.colonnes');
+  const cadrePhoto = $('photo-recette').parentElement;
+  // Infos (durée, personnes), dates et note restent en haut, sous le nom.
+  haut.append(page.querySelector('.entete-recette'), $('infos'), $('dates'), $('bloc-note'));
+
+  const onglets = creer('div', 'mq-onglets');
+  onglets.setAttribute('role', 'tablist');
+  const boutonsOnglets = ['Ingrédients', 'Préparation'].map((nom, i) => {
+    const bouton = creerBouton('', nom, () => montrerOnglet(i));
+    bouton.setAttribute('role', 'tab');
+    onglets.append(bouton);
+    return bouton;
+  });
+  function montrerOnglet(i) {
+    boutonsOnglets.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    sectionIngredients.hidden = i !== 0;
+    sectionPreparation.hidden = i !== 1;
+  }
+  // Chargement ou erreur de lecture : visible quel que soit l'onglet.
+  const etatLecture = $('message-recette') || creer('p', 'message');
+  if (!$('message-recette')) etatLecture.hidden = true;
+  colTexte.append(haut, onglets, etatLecture, sectionIngredients, sectionPreparation);
+
+  const cuisiner = creerBouton('bouton principal', 'Commencer à cuisiner', ouvrirCuisine);
+  cuisiner.id = 'mq-cuisiner';
+
+  // ---------- 4. Minuteur dans la recette ----------
+  const panneau = creer('div', 'mq-minuteur');
+  const saisie = creer('div', 'mq-minuteur-saisie');
+  const minutes = creer('input');
+  minutes.type = 'text';
+  minutes.inputMode = 'numeric';
+  minutes.value = '10';
+  minutes.setAttribute('aria-label', 'Durée du minuteur en minutes');
+  const lancer = creerBouton('bouton principal', 'Démarrer', () => {
+    const n = Number(minutes.value.trim().replace(',', '.'));
+    if (!(n > 0 && n <= 99 * 60)) return alert('Entre une durée en minutes (ex. 10 ou 1,5).');
+    audioPret();
+    const nom = recetteCourante ? recetteCourante.nom.slice(0, 40) : 'Minuteur';
+    creerInstrument('minuteur', nom, Math.round(n * 60000), $('mn-liste'));
+    actionPrincipale(instruments[instruments.length - 1]);
+    suivreMinuteurs();
+  });
+  saisie.append(creer('strong', '', 'Minuteur'), minutes, creer('span', '', 'min'), lancer);
+  panneau.append(saisie);
+
+  const listeMinuteurs = $('mn-liste');
+  const placeOrigine = document.createComment('liste des minuteurs');
+  listeMinuteurs.before(placeOrigine);
+  minuteurBouton.className = 'bouton contour';
+
+  colPhoto.append(cadrePhoto, cuisiner, panneau);
+  fiche.append(colTexte, colPhoto);
+  anciennesColonnes.before(fiche);
+  anciennesColonnes.classList.add('mq-cache');
+  page.querySelectorAll('.retour').forEach((b) => { b.textContent = '← Retour'; });
+
+  function placerMinuteurs(dansPanneau) {
+    if (dansPanneau) {
+      panneau.append(listeMinuteurs, minuteurBouton);
+    } else placeOrigine.after(listeMinuteurs);
+  }
+  placerMinuteurs(true);
+
+  // Depuis l'écran détaillé, « Retour » ramène à la recette d'où l'on vient.
+  let retourVers = null;
+  minuteurBouton.addEventListener('click', () => { retourVers = recetteCourante; }, true);
+  $('ecran-minuteur').querySelectorAll('.retour').forEach((b) => b.addEventListener('click', () => {
+    const recette = retourVers;
+    retourVers = null;
+    if (!recette) return;
+    setTimeout(() => {
+      recetteCourante = recette;
+      afficherEcran('recette');
+    }, 0);
   }));
-  pwaMemoriser_(recettes);
-  return {
-    rubriques: donnees.rubriques,
-    recettes: recettes,
-    etat: donnees.etat,
-    smiley: donnees.smiley,
-    vImages: pwaVersionImages_()
+
+  const afficherEcranBase = afficherEcran;
+  afficherEcran = function (nom) {
+    afficherEcranBase(nom);
+    if (nom === 'recette') placerMinuteurs(true);
+    if (nom === 'minuteur') placerMinuteurs(false);
+    marquerMenu();
+    suivreMinuteurs();
   };
-}
 
-function pwaDatesAjout_() {
-  const ids = Object.keys(lireDossiers_().parId);
-  const dates = {};
-  for (let i = 0; i < ids.length; i += 40) {
-    const q = '(' + ids.slice(i, i + 40).map((id) => "'" + id + "' in parents").join(' or ') + ') and trashed = false';
-    let page = null;
-    do {
-      const params = { q: q, fields: 'nextPageToken, files(id, createdTime, shortcutDetails)', pageSize: 1000 };
-      if (page) params.pageToken = page;
-      const reponse = Drive.Files.list(params);
-      (reponse.files || []).forEach((f) => {
-        const cible = f.shortcutDetails ? f.shortcutDetails.targetId : '';
-        if (!cible) dates[f.id] = f.createdTime;
-        else if (!dates[cible]) dates[cible] = f.createdTime;
-      });
-      page = reponse.nextPageToken;
-    } while (page);
+  const ouvrirRecetteBase = ouvrirRecette;
+  ouvrirRecette = function (recette) {
+    montrerOnglet(0);
+    return ouvrirRecetteBase(recette);
+  };
+
+  // Apps Script écrit « Chargement… » et les erreurs parmi les étapes : on les remonte.
+  if (!PWA) {
+    const dessinerContenuAvant = dessinerContenu;
+    dessinerContenu = function (recette, texte) {
+      dessinerContenuAvant(recette, texte);
+      etatLecture.textContent = texte || '';
+      etatLecture.hidden = !texte;
+      if (texte) $('liste-etapes').lastElementChild.remove();
+    };
   }
-  return dates;
-}
 
-function pwaHache_(texte) {
-  if (!texte) return '';
-  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, texte, Utilities.Charset.UTF_8));
-}
+  // Rappel flottant : seulement quand un minuteur tourne et qu'on a quitté la recette.
+  const alerte = creerBouton('', '', () => {
+    if (!peutQuitter()) return;
+    retourVers = null;
+    afficherEcran('minuteur');
+  });
+  alerte.id = 'mq-alerte';
+  alerte.hidden = true;
+  document.body.append(alerte);
 
-// ---------- Contrôle : seuls les fichiers de la liste des recettes peuvent être lus ----------
-function pwaMemoriser_(recettes) {
-  const texte = JSON.stringify(recettes.map((r) => [r.id, r.nom]));
-  const cases = {};
-  let n = 0;
-  for (let i = 0; i < texte.length; i += 30000) cases['PWA_' + n++] = texte.slice(i, i + 30000);
-  cases.PWA_N = String(n);
-  try {
-    CacheService.getScriptCache().putAll(cases, 21600);
-  } catch (e) {
-    console.warn('Liste non mémorisée : ' + e.message);
+  function suivreMinuteurs() {
+    const actifs = instruments.filter((i) => i.genre === 'minuteur' && i.etat !== 'arret');
+    const sonne = instruments.some((i) => i.etat === 'sonne');
+    const reste = (i) => Math.max(0, i.duree - ecoule(i));
+    const prochain = actifs.slice().sort((a, b) => reste(a) - reste(b))[0];
+    const temps = prochain ? texteDuree(Math.ceil(reste(prochain) / 1000) * 1000) : '';
+    alerte.hidden = !(prochain || sonne) || visible('recette') || visible('minuteur');
+    alerte.textContent = sonne ? '⏰ Le minuteur sonne' : '⏱ ' + temps;
+    alerte.classList.toggle('sonne', sonne);
+    cTemps.textContent = temps ? '⏱ ' + temps : '';
   }
-}
 
-function pwaNoms_() {
-  const cache = CacheService.getScriptCache();
-  const n = Number(cache.get('PWA_N') || 0);
-  if (n) {
-    const cles = Array.from({ length: n }, (x, i) => 'PWA_' + i);
-    const cases = cache.getAll(cles);
-    if (cles.every((c) => cases[c])) return new Map(JSON.parse(cles.map((c) => cases[c]).join('')));
-  }
-  return new Map(pwaListe_().recettes.map((r) => [r.id, r.nom]));
-}
+  // ---------- 5. Mode cuisine ----------
+  const cuisine = creer('dialog');
+  cuisine.id = 'mq-cuisine';
+  const cTete = creer('div', 'mq-c-tete');
+  const fermer = creerBouton('mq-c-fermer', '×', () => cuisine.close());
+  fermer.setAttribute('aria-label', 'Quitter le mode cuisine');
+  const cTitre = creer('h2');
+  const cTemps = creer('span', 'mq-c-temps');
+  cTete.append(fermer, cTitre, cTemps);
+  const cCorps = creer('div', 'mq-c-corps');
+  const cGauche = creer('section', 'mq-c-ing');
+  const repli = creer('details');
+  repli.open = true;
+  const cIngredients = creer('ul');
+  repli.append(creer('summary', '', 'Ingrédients'), cIngredients);
+  cGauche.append(repli);
+  const cDroite = creer('section');
+  const cEnTete = creer('div', 'mq-c-titre');
+  const cCompteur = creer('span');
+  cEnTete.append(creer('h2', '', 'Étapes'), cCompteur);
+  const cEtapes = creer('div');
+  cDroite.append(cEnTete, cEtapes);
+  cCorps.append(cGauche, cDroite);
+  const cPied = creer('div', 'mq-c-pied');
+  cuisine.append(cTete, cCorps, cPied);
+  document.body.append(cuisine);
 
-// ---------- Textes, par lots ----------
-function pwaTextes_(ids) {
-  const debut = Date.now();
-  const noms = pwaNoms_();
-  const proprietes = PropertiesService.getUserProperties().getProperties();
-  const journal = lireDonnees_(FICHIER_JOURNAL) || {};
-  const recettes = {};
-  const erreurs = {};
-  for (const id of (Array.isArray(ids) ? ids : []).slice(0, PWA_LOT_MAX)) {
-    if (Date.now() - debut > PWA_BUDGET_MS) break;
-    if (!noms.has(id)) { erreurs[id] = 'Recette introuvable.'; continue; }
+  const cochees = new Map(); // étapes cochées, gardées tant que l'appli reste ouverte
+  let verrouEcran = null;
+
+  // Empêche l'écran de s'éteindre, si l'appareil et le navigateur le permettent.
+  async function garderEcranAllume() {
     try {
-      const fichier = DriveApp.getFileById(id);
-      const lu = texteRecette_(fichier);
-      const recette = decouperRecette(lu.texte, noms.get(id));
-      Object.assign(recette, dates_(fichier, lu.creation));
-      recette.note = proprietes['NOTE_' + id] || '';
-      recette.journal = journal[id] || [];
-      recettes[id] = recette;
+      if (navigator.wakeLock && cuisine.open) {
+        const verrou = await navigator.wakeLock.request('screen');
+        if (cuisine.open) verrouEcran = verrou;
+        else verrou.release();
+      }
     } catch (e) {
-      erreurs[id] = e.message;
+      console.warn('Écran non maintenu allumé : ' + e.message);
     }
   }
-  return { recettes: recettes, erreurs: erreurs };
-}
 
-// ---------- Photo ----------
-function pwaPhoto_(id) {
-  if (!pwaNoms_().has(id)) throw new Error('Recette introuvable.');
-  return { src: lirePhoto(id) };
-}
-
-// ---------- Logo et icônes de rubriques ----------
-function pwaImages_() {
-  return typeof lireImagesAppli === 'function' ? lireImagesAppli() : {};
-}
-
-function pwaVersionImages_() {
-  const id = PropertiesService.getScriptProperties().getProperty('DOSSIER_IMAGES');
-  if (!id) return '';
-  const traces = [];
-  const fichiers = DriveApp.getFolderById(id).getFiles();
-  while (fichiers.hasNext()) {
-    const f = fichiers.next();
-    traces.push(f.getName() + f.getLastUpdated().getTime());
+  function ouvrirCuisine() {
+    const contenu = contenuLu();
+    if (!contenu) return alert('Attends que la recette soit entièrement chargée.');
+    const cle = recetteCourante.id + '|' + JSON.stringify(contenu.etapes);
+    if (!cochees.has(cle)) cochees.set(cle, new Set());
+    const faites = cochees.get(cle);
+    cTitre.textContent = $('nom-recette').textContent;
+    cIngredients.replaceChildren(...contenu.ingredients.map((t) => creer('li', '', t)));
+    const boutons = contenu.etapes.map((t, i) => {
+      const bouton = creerBouton('mq-c-etape', '', () => {
+        if (faites.has(i)) faites.delete(i);
+        else faites.add(i);
+        majEtapes();
+      });
+      bouton.append(creer('span', '', t));
+      return bouton;
+    });
+    function majEtapes() {
+      const courante = boutons.findIndex((b, i) => !faites.has(i));
+      boutons.forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(faites.has(i)));
+        b.classList.toggle('courante', i === courante);
+      });
+      cCompteur.textContent = (courante === -1 ? boutons.length : courante + 1) + ' / ' + boutons.length;
+    }
+    cEtapes.replaceChildren(...boutons);
+    majEtapes();
+    minuteurBouton.classList.add('mq-cache');
+    cPied.append(panneau);
+    panneau.append(listeMinuteurs);
+    cuisine.showModal();
+    suivreMinuteurs();
+    garderEcranAllume();
   }
-  return pwaHache_(traces.sort().join('|'));
-}
 
-function testerPwa() {
-  const liste = pwaListe_();
-  Logger.log(liste.recettes.length + ' recettes, ' + liste.rubriques.length + ' rubriques');
-  const lot = pwaTextes_(liste.recettes.slice(0, 3).map((r) => r.id));
-  Logger.log(Object.keys(lot.recettes).length + ' textes lus, ' + Object.keys(lot.erreurs).length + ' erreur(s)');
-}
+  cuisine.addEventListener('close', () => {
+    minuteurBouton.classList.remove('mq-cache');
+    panneau.append(minuteurBouton);
+    colPhoto.append(panneau); // le minuteur revient sous la photo
+    if (verrouEcran) verrouEcran.release().catch(() => {});
+    verrouEcran = null;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && cuisine.open) garderEcranAllume();
+  });
 
+  setInterval(suivreMinuteurs, 500);
+
+  // ---------- Premier affichage ----------
+  const messageDepart = $('vide').textContent;
+  montrerOnglet(0);
+  dessinerAccueil();
+  if (!toutesLesRecettes().length) $('vide').textContent = messageDepart;
+})();
+
+// ===== Retouches « maquette tablette » : à garder tout à la fin =====
+(function () {
+  const svg = (contenu) => {
+    const c = document.createElement('span');
+    c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + contenu + '</svg>';
+    return c.firstChild;
+  };
+
+  // ---------- Barre de la recette : flèche et icône de partage ----------
+  document.querySelectorAll('#ecran-recette .retour').forEach((b) => {
+    b.textContent = '←';
+    b.setAttribute('aria-label', 'Retour');
+    b.classList.add('mq-icone-bouton');
+  });
+  const exporter = $('btn-exporter');
+  exporter.className = 'bouton contour mq-icone-bouton';
+  exporter.setAttribute('aria-label', 'Exporter (PDF / image)');
+  exporter.replaceChildren(svg('<path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/>'));
+
+  // ---------- Bouton filtre dans la barre de recherche ----------
+  const bulle = $('recherche').closest('.bulle-recherche');
+  const filtre = document.createElement('button');
+  filtre.type = 'button';
+  filtre.className = 'mq-filtre-btn';
+  filtre.setAttribute('aria-label', 'Filtrer par rubrique');
+  filtre.append(svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'));
+  filtre.addEventListener('click', () => {
+    const entree = document.querySelector('#mq-menu [data-entree="recherche"]');
+    if (entree) entree.click();
+  });
+  bulle.append(filtre);
+
+  // ---------- « Idée du jour » ----------
+  const entete = $('mq-voir-tout').parentElement;
+  const idee = document.createElement('section');
+  idee.className = 'mq-idee';
+  const titreIdee = document.createElement('h2');
+  titreIdee.textContent = 'Idée du jour ✨';
+  const carteIdee = creerBouton('mq-idee-carte', '', () => {});
+  idee.append(titreIdee, carteIdee);
+  entete.before(idee);
+
+  let tour = 0;
+  async function majIdee() {
+    const numero = ++tour;
+    const accueil = selection === 'Toutes' && !$('recherche').value.trim();
+    const liste = [...RECETTES].sort((a, b) => (a.id < b.id ? -1 : 1));
+    idee.hidden = !accueil || !liste.length;
+    if (idee.hidden) return;
+    const r = liste[Math.floor(Date.now() / 86400000) % liste.length]; // change chaque jour
+    const [photo, texte] = await Promise.all([
+      lire('photos', r.id).catch(() => null),
+      lire('textes', r.id).catch(() => null)
+    ]);
+    if (numero !== tour) return;
+    const cle = [r.id, photo && photo.src ? 1 : 0, texte ? 1 : 0].join('|');
+    if (carteIdee.dataset.cle === cle) return;
+    carteIdee.dataset.cle = cle;
+    carteIdee.onclick = () => ouvrirRecette(r);
+
+    const corps = creer('span', 'mq-idee-corps');
+    corps.append(creer('span', 'titre-carte', decouperNom(r.nom).nom));
+    const infos = creer('span', 'infos-carte');
+    if (texte && texte.data.temps) infos.append(creerInfo('horloge', texte.data.temps));
+    if (texte && texte.data.personnes) infos.append(creerInfo('personne', texte.data.personnes));
+    corps.append(infos);
+    const image = creer('span', 'mq-idee-photo');
+    if (photo && photo.src) mettreImage(image, photo.src);
+    carteIdee.replaceChildren(corps, image, creer('span', 'mq-idee-fleche', '›'));
+  }
+
+  const dessinerCartesAvant = dessinerCartes;
+  dessinerCartes = function () {
+    dessinerCartesAvant();
+    majIdee();
+  };
+  majIdee();
+
+  // ---------- Mode cuisine : Pause et « Arrêter le minuteur » ----------
+  const pied = document.querySelector('.mq-c-pied');
+  const actifs = () => instruments.find((i) => i.genre === 'minuteur' && i.etat !== 'arret');
+  const actions = creer('div', 'mq-c-actions');
+  const pause = creerBouton('bouton contour', '❚❚ Pause', () => {
+    const i = actifs();
+    if (i && (i.etat === 'marche' || i.etat === 'pause')) actionPrincipale(i);
+  });
+  const arreter = creerBouton('bouton principal', '■ Arrêter le minuteur', () => {
+    const i = actifs();
+    if (!i) return;
+    remettre(i);
+    apres(i);
+  });
+  actions.append(pause, arreter);
+  pied.prepend(actions);
+  setInterval(() => {
+    const i = actifs();
+    pause.textContent = i && i.etat === 'pause' ? '▶ Reprendre' : '❚❚ Pause';
+  }, 400);
+
+  // ---------- « Paramètres » avec une roue dentée ----------
+  const lienReglages = document.querySelector('#mq-menu [data-entree="reglages"]');
+  if (lienReglages) {
+    lienReglages.querySelector('svg').replaceWith(svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'));
+    lienReglages.querySelector('span').textContent = 'Paramètres';
+    document.querySelector('#ecran-reglages h1').textContent = 'Paramètres';
+    const renommer = () => {
+      const texte = $('vide').textContent;
+      if (texte.includes('« Réglages »')) $('vide').textContent = texte.replace('« Réglages »', '« Paramètres »');
+    };
+    new MutationObserver(renommer).observe($('vide'), { childList: true });
+    renommer();
+  }
+})();
