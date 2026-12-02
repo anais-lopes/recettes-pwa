@@ -303,3 +303,87 @@ dialog .groupe { margin-top: 12px; }
   .mq-c-tete h2 { font-size: 18px; }
   .mq-c-temps { font-size: 19px; }
 }
+
+/* ============================================================
+   Retouches « maquette tablette »
+   ============================================================ */
+
+/* ---------- Menu latéral : logo seul, texte plus fin ---------- */
+#mq-menu .logo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#mq-menu .image-logo { height: 96px; }
+#mq-menu button { font-size: 15px; }
+
+/* ---------- Accueil ---------- */
+.mq-filtre-btn { position: absolute; right: 14px; top: 50%; width: 40px; height: 40px; padding: 0; transform: translateY(-50%); border: 0; background: transparent; color: var(--texte); }
+.bulle-recherche .mq-filtre-btn svg { position: static; width: 22px; height: 22px; transform: none; }
+#recherche { padding-right: 60px; }
+
+@media (min-width: 641px) {
+  #ovales { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grand-titre { font-size: 46px; }
+}
+
+/* Idée du jour */
+.mq-idee { margin: 28px 0 0; }
+.mq-idee > h2 { margin: 0 0 12px; font-size: 28px; }
+.mq-idee-carte { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 130px; padding: 0 0 0 26px; overflow: hidden; border: 0; border-radius: 22px; background: var(--rose); text-align: left; }
+.mq-idee-corps { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mq-idee-photo { position: relative; align-self: stretch; flex: 0 0 42%; min-height: 130px; overflow: hidden; border-radius: 120px 0 0 120px; background: var(--sable); }
+.mq-idee-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mq-idee-fleche { position: absolute; right: 16px; bottom: 14px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--carte); color: var(--terre); font-size: 26px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+
+/* ---------- Cartes : carte blanche, photo arrondie à l'intérieur ---------- */
+button.carte { padding: 8px; }
+.carte .photo { border-radius: 14px; }
+.corps-carte { padding: 12px 8px 8px; }
+.pastille-favori { top: 16px; right: 16px; }
+.infos-carte { font-size: 13px; }
+
+/* ---------- Page recette ---------- */
+.mq-icone-bouton { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; padding: 8px 14px; font-size: 24px; }
+.mq-icone-bouton svg { width: 22px; height: 22px; }
+
+.mq-haut .infos { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 10px 0 6px; padding: 0; font-size: 17px; font-weight: 400; text-align: left; }
+.infos .info-carte svg { width: 20px; height: 20px; }
+.infos .info-carte span { white-space: normal; }
+
+/* Onglets Ingrédients / Préparation */
+.mq-onglets { display: flex; gap: 28px; margin: 18px 0 14px; border-bottom: 1px solid var(--ligne); }
+.mq-onglets button { margin-bottom: -1px; padding: 10px 2px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 21px; }
+.mq-onglets button[aria-selected="true"] { border-bottom-color: var(--terre); color: var(--terre); font-weight: 600; }
+.mq-col-texte .ingredients { margin: 0; padding: 0; border: 0; background: transparent; }
+.mq-col-texte .ingredients > h2, .mq-preparation > h2 { display: none; }
+.mq-col-texte .ingredients ul { font-size: 19px; line-height: 1.6; }
+
+/* Photo ronde sur un halo pêche, bouton plein largeur dessous */
+.mq-col-photo > .carte { padding: 18px; border: 0; border-radius: 50%; background: var(--rose); box-shadow: none; }
+.mq-col-photo .photo { height: auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 8px 22px rgba(110,70,40,.18); }
+#mq-cuisiner::before { content: '▶'; margin-right: 10px; font-size: 16px; }
+
+/* ---------- Mode cuisine : étapes à cocher ---------- */
+.mq-c-etape { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin-bottom: 10px; padding: 12px 16px; border: 0; border-radius: 14px; background: transparent; font-size: 20px; line-height: 1.35; text-align: left; }
+.mq-c-etape::before { content: ''; flex-shrink: 0; width: 30px; height: 30px; border: 2px solid #B9AA9A; border-radius: 50%; }
+.mq-c-etape[aria-pressed="true"]::before { content: '✓'; display: flex; align-items: center; justify-content: center; border-color: var(--olive); background: var(--olive); color: #fff; font-size: 18px; }
+.mq-c-etape[aria-pressed="true"] { color: var(--discret); }
+.mq-c-etape.courante { background: var(--sable); }
+.mq-c-liste { display: none; }
+.mq-c-titre > span { font-size: 20px; }
+.mq-c-temps { font-size: 28px; }
+.mq-c-ing summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.mq-c-ing summary::-webkit-details-marker { display: none; }
+.mq-c-ing summary::after { content: '⌃'; font-size: 22px; transition: transform .2s; }
+.mq-c-ing details:not([open]) summary::after { transform: rotate(180deg); }
+.mq-c-actions { display: flex; gap: 16px; padding: 12px 0 4px; }
+.mq-c-actions .bouton { flex: 1; min-height: 56px; }
+
+/* ---------- Téléphone : ordre de la fiche avec onglets ---------- */
+@media (max-width: 640px) {
+  .mq-haut { order: 1; }
+  .mq-col-photo > .carte { order: 2; max-width: 260px; margin: 0 auto; }
+  .mq-onglets { order: 3; }
+  #message-recette { order: 4; }
+  .mq-col-texte > .ingredients, .mq-preparation { order: 5; }
+  #mq-cuisiner { order: 6; }
+  .mq-col-photo > .mq-minuteur { order: 7; }
+  .mq-c-actions { flex-direction: column; }
+}
