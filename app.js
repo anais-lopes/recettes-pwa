@@ -684,6 +684,31 @@ async function synchroniser() {
   }
 }
 
+
+// Lien d'activation : https://…/#a=<adresse de la source>&j=<jeton>
+function lireLienActivation(texte) {
+  const brut = String(texte || '').trim();
+  const params = new URLSearchParams(brut.includes('#') ? brut.slice(brut.indexOf('#') + 1) : brut.replace(/^#/, ''));
+  const adresse = params.get('a') || '';
+  const jeton = params.get('j') || '';
+  return /^https:\/\/\S+$/.test(adresse) && jeton ? { adresse: adresse, jeton: jeton } : null;
+}
+
+// Lien ouvert directement : on retire aussitôt le jeton de la barre d'adresse.
+async function appliquerLienOuvert() {
+  if (!location.hash) return;
+  const lien = lireLienActivation(location.hash);
+  if (!lien && !/[#&]([aj])=/.test(location.hash)) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!lien) return;
+  if (configure() && (lien.adresse !== reglages.adresse || lien.jeton !== reglages.jeton) &&
+      !confirm('Remplacer l’accès actuel par celui de ce lien ?')) return;
+  reglages = Object.assign(reglages, lien);
+  await ecrire('divers', 'reglages', reglages);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+
 // ---------- 9. Réglages ----------
 async function dessinerBilan() {
   const [textes, photos, derniere] = await Promise.all([clesDe('textes'), clesDe('photos'), lire('divers', 'derniere')]);
