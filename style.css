@@ -573,14 +573,17 @@ body .mq-col-photo > .mq-minuteur.ouvert-fiche { position: fixed; left: 16px; bo
 body.mq #smiley { display: none !important; }
 
 /* ---------- Haut des pages harmonisé (iPad) ----------
-   Les boutons du haut (Ajouter, retour, Exporter…) passaient sous la barre d'état
-   de l'iPad, d'où l'effet flou. Toutes les pages commencent maintenant à la même
-   hauteur, sous la barre d'état. */
-:root { --haut-page: calc(env(safe-area-inset-top, 0px) + 22px); }
-@media (min-width: 641px) {
-  body.mq > main { padding-top: var(--haut-page); }
-  #ecran-recette { padding-top: 0; }
-  .mq-ajouter-haut { top: 0; }
-  .mq-retour-haut { top: var(--haut-page); }
-  #mq-menu { padding-top: var(--haut-page); }
-}
+   Le haut de l'écran de l'iPad (heure, batterie) floute ce qui passe dessous.
+   Toutes les pages commencent donc plus bas, à la même hauteur : au moins
+   64 px, ou la barre d'état + 28 px si elle est plus haute. */
+:root { --haut-page: max(64px, calc(env(safe-area-inset-top, 0px) + 28px)); }
+body.mq > main { padding-top: var(--haut-page) !important; }
+#ecran-recette { padding-top: 0 !important; }
+.mq-ajouter-haut { top: 0 !important; }
+.mq-retour-haut { top: var(--haut-page) !important; }
+#mq-menu { padding-top: var(--haut-page); }
+@media (max-width: 640px) { #mq-menu { padding-top: 6px; } } /* barre du bas sur téléphone */
+.mq-c-tete { padding-top: var(--haut-page) !important; } /* mode cuisine */
+
+/* ---------- Bouton Start : texte seul, sans icône ---------- */
+#mq-cuisiner::before, body #mq-cuisiner::before { content: none !important; }
