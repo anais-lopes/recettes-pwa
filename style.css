@@ -574,16 +574,29 @@ body.mq #smiley { display: none !important; }
 
 /* ---------- Haut des pages harmonisé (iPad) ----------
    Le haut de l'écran de l'iPad (heure, batterie) floute ce qui passe dessous.
-   Toutes les pages commencent donc plus bas, à la même hauteur : au moins
-   64 px, ou la barre d'état + 28 px si elle est plus haute. */
-:root { --haut-page: max(64px, calc(env(safe-area-inset-top, 0px) + 28px)); }
+   --haut-page : hauteur où commencent les pages (au moins 64 px).
+   Pour ajuster un élément, change seulement son décalage ci-dessous. */
+:root {
+  --haut-page: max(64px, calc(env(safe-area-inset-top, 0px) + 28px));
+  --decalage-menu: -24px;    /* icônes de la barre latérale (négatif = plus haut) */
+  --decalage-retour: -24px;  /* flèches retour des pages de liste */
+  --decalage-ajouter: 24px;  /* bouton « Ajouter une recette » (positif = plus bas) */
+  --decalage-recette: 24px;  /* boutons retour, favori, exporter, modifier de la page recette */
+  --decalage-start: 28px;    /* bouton Start */
+}
 body.mq > main { padding-top: var(--haut-page) !important; }
-#ecran-recette { padding-top: 0 !important; }
-.mq-ajouter-haut { top: 0 !important; }
-.mq-retour-haut { top: var(--haut-page) !important; }
-#mq-menu { padding-top: var(--haut-page); }
+#ecran-recette { padding-top: var(--decalage-recette) !important; }
+.mq-ajouter-haut { top: var(--decalage-ajouter) !important; }
+.mq-retour-haut { top: calc(var(--haut-page) + var(--decalage-retour)) !important; }
+#mq-menu { padding-top: calc(var(--haut-page) + var(--decalage-menu)); }
 @media (max-width: 640px) { #mq-menu { padding-top: 6px; } } /* barre du bas sur téléphone */
 .mq-c-tete { padding-top: var(--haut-page) !important; } /* mode cuisine */
 
-/* ---------- Bouton Start : texte seul, sans icône ---------- */
+/* ---------- Bouton Start : texte seul, sans icône, un peu plus bas ---------- */
 #mq-cuisiner::before, body #mq-cuisiner::before { content: none !important; }
+body .mq-ligne-infos #mq-cuisiner { margin-top: var(--decalage-start); }
+
+/* ---------- Utile : calibre des huîtres ---------- */
+.huitres-bloc { margin-top: 14px; }
+.huitres-bloc h3 { margin: 0 0 6px; font-size: 17px; }
+.huitres-bloc .aide { margin-top: 6px; }
