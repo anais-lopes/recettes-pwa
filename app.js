@@ -888,6 +888,40 @@ function majFour() {
     (th >= 1 && th <= 10 ? (unite === 'th' ? th : '≈ ' + th) : '(hors échelle)');
 }
 
+// ---------- Calibre des huîtres ----------
+const CALIBRE_HUITRES = [
+  { titre: 'Huîtres creuses (poids par huître)', colonnes: ['Calibre', 'Poids'],
+    lignes: [['n°5', '30 à 45 g'], ['n°4', '46 à 65 g'], ['n°3', '66 à 85 g'], ['n°2', '86 à 110 g'], ['n°1', '111 à 150 g'], ['n°0', 'plus de 151 g']],
+    note: 'Plus le numéro est élevé, plus l’huître est petite.' },
+  { titre: 'Huîtres plates (poids de 100 huîtres)', colonnes: ['Calibre', 'Poids'],
+    lignes: [['000', '10 à 12 kg'], ['00', '9 à 10 kg'], ['0', '8 kg'], ['1', '7 kg'], ['2', '6 kg'], ['3', '5 kg'], ['4', '4 kg'], ['5', '3 kg'], ['6', '2 kg']] },
+  { titre: 'Indice de remplissage (huîtres creuses)', colonnes: ['Appellation', 'Indice'],
+    lignes: [['Fines', '6,5 à 10,5 (moins charnues)'], ['Spéciales', 'plus de 10,5 (plus charnues)']],
+    note: 'Pousse en claire : affinage en claire, appellation régionale.' }
+];
+
+function dessinerHuitres() {
+  const zone = $('u-huitres');
+  if (!zone) return;
+  zone.replaceChildren(...CALIBRE_HUITRES.map((bloc) => {
+    const div = creer('div', 'huitres-bloc');
+    const table = creer('table');
+    const tete = creer('tr');
+    bloc.colonnes.forEach((t) => tete.append(creer('th', '', t)));
+    table.append(tete);
+    bloc.lignes.forEach((valeurs) => {
+      const ligne = creer('tr');
+      valeurs.forEach((v) => ligne.append(creer('td', '', v)));
+      table.append(ligne);
+    });
+    const cadre = creer('div', 'table-four');
+    cadre.append(table);
+    div.append(creer('h3', '', bloc.titre), cadre);
+    if (bloc.note) div.append(creer('p', 'aide', bloc.note));
+    return div;
+  }));
+}
+
 function preparerUtile() {
   remplirUnites($('u-de'), 'cup');
   remplirUnites($('u-vers'), 'g');
@@ -897,6 +931,7 @@ function preparerUtile() {
     $('u-ingredient').append(option);
   });
   $('u-equiv').replaceChildren(...EQUIVALENCES.map((t) => creer('li', '', t)));
+  dessinerHuitres();
   const table = creer('table');
   const tete = creer('tr');
   ['Thermostat', '°C', '°F', 'Chaleur'].forEach((t) => tete.append(creer('th', '', t)));
