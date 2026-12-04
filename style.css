@@ -525,3 +525,47 @@ body:not([data-ecran]) #mq-alerte, body[data-ecran="accueil"] #mq-alerte { botto
   body:not([data-ecran]) #mq-alerte, body[data-ecran="accueil"] #mq-alerte { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
 
+/* ===== Page recette compacte : à garder tout à la fin ===== */
+
+/* Disposition : en-tête pleine largeur, puis photo (étroite) à gauche et préparation à droite */
+body .mq-fiche { grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 18px 32px; align-items: start; }
+body .mq-fiche > .mq-entete-fiche { grid-column: 1 / -1; }
+
+/* En-tête : durée, personnes et petit bouton « Commencer à cuisiner » sur la même ligne */
+body .mq-ligne-infos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 10px 0 6px; }
+body .mq-ligne-infos .infos { margin: 0; }
+body #mq-cuisiner { width: auto; min-height: 40px; margin: 0; padding: 6px 18px; border-radius: 20px; font-size: 15px; }
+body #mq-cuisiner::before { content: '▶'; margin-right: 8px; font-size: 11px; }
+body .mq-entete-fiche .note { margin: 8px 0 0; min-height: 0; }
+
+/* Photo plus petite, collée en haut de sa colonne */
+body .mq-col-photo > .carte { margin: 0; }
+body .mq-col-photo .photo { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 16px; }
+body .mq-col-photo > .ingredients { margin-top: 14px; }
+body .mq-col-photo .ingredients, body .mq-col-photo .ingredients li { font-size: 16px; }
+
+/* Préparation : le titre est à la hauteur du haut de la photo, les étapes sont dans un seul cadre */
+body .mq-col-texte .mq-preparation > h2 { display: block; margin: 0 0 10px; font-size: 23px; line-height: 1.1; }
+body .mq-col-texte .etapes { padding: 4px 22px; border: 1px solid var(--ligne); border-radius: 18px; background: var(--carte); }
+body .mq-col-texte .etapes li { margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--ligne); border-radius: 0; background: transparent; box-shadow: none; }
+body .mq-col-texte .etapes li:last-child { border-bottom: 0; }
+
+/* Minuteur : bulle ronde en bas à gauche, bandeau au-dessus quand on la touche */
+#mq-fab-minuteur { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: none; align-items: center; justify-content: center; gap: 8px; min-width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: var(--accent-fond, var(--terre)); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+body[data-ecran="recette"] #mq-fab-minuteur { display: flex; }
+#mq-fab-minuteur svg { display: block; width: 26px; height: 26px; }
+#mq-fab-minuteur .mq-fab-temps { font-size: 17px; font-variant-numeric: tabular-nums; }
+#mq-fab-minuteur .mq-fab-temps:empty { display: none; }
+#mq-fab-minuteur.actif { padding: 0 18px; }
+#mq-fab-minuteur.ouvert { background: var(--olive); }
+#mq-fab-minuteur.sonne { animation: mq-fab-pulse 1s ease-in-out infinite alternate; }
+@keyframes mq-fab-pulse { from { box-shadow: 0 6px 18px rgba(0,0,0,.28); } to { box-shadow: 0 0 0 6px rgba(174,79,44,.35), 0 6px 18px rgba(0,0,0,.28); } }
+
+body .mq-col-photo > .mq-minuteur { display: none; }
+body .mq-col-photo > .mq-minuteur.ouvert-fiche { position: fixed; left: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 39; display: block; width: min(380px, calc(100vw - 32px)); max-height: 60vh; margin: 0; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
+/* Téléphone : une seule colonne */
+@media (max-width: 640px) {
+  body .mq-fiche { grid-template-columns: minmax(0, 1fr); }
+  body .mq-col-photo .photo { aspect-ratio: 16 / 9; }
+}
