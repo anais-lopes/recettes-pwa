@@ -314,9 +314,9 @@ dialog .groupe { margin-top: 12px; }
 #mq-menu button { font-size: 15px; }
 
 /* ---------- Accueil ---------- */
-.mq-filtre-btn { position: absolute; right: 14px; top: 50%; width: 40px; height: 40px; padding: 0; transform: translateY(-50%); border: 0; background: transparent; color: var(--texte); }
-.bulle-recherche .mq-filtre-btn svg { position: static; width: 22px; height: 22px; transform: none; }
-#recherche { padding-right: 60px; }
+.mq-chercher-btn { position: absolute; right: 7px; top: 50%; height: 42px; padding: 0 18px; transform: translateY(-50%); border: 0; border-radius: 21px; background: var(--terre); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mq-chercher-btn:active { opacity: .8; }
+#recherche { padding-right: 140px; }
 
 @media (min-width: 641px) {
   #ovales { grid-template-columns: repeat(4, minmax(0, 1fr)); }
