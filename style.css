@@ -569,9 +569,6 @@ body .mq-col-photo > .mq-minuteur.ouvert-fiche { position: fixed; left: 16px; bo
   body .mq-col-photo .photo { aspect-ratio: 16 / 9; }
 }
 
-/* ---------- Page recette : pas de smiley à côté du titre ---------- */
-body.mq #smiley { display: none !important; }
-
 /* ---------- Haut des pages harmonisé (iPad) ----------
    Le haut de l'écran de l'iPad (heure, batterie) floute ce qui passe dessous.
    --haut-page : hauteur où commencent les pages (au moins 64 px).
