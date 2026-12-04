@@ -634,6 +634,9 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const ligneInfos = creer('div', 'mq-ligne-infos');
   $('infos').before(ligneInfos);
   ligneInfos.append($('infos'), cuisiner);
+  // Petit bouton « Start », en haut à droite, juste au-dessus de la préparation.
+  cuisiner.textContent = 'Start';
+  cuisiner.setAttribute('aria-label', 'Commencer à cuisiner');
   haut.append(note, etat);
   // Gauche : photo, ingrédients, minuteur. Droite : préparation.
   panneau.before(ingredients);
