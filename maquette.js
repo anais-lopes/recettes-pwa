@@ -613,7 +613,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   }
 })();
 
-// ===== Page recette : photo, bouton, ingrédients, minuteur à gauche ; notes et préparation à droite =====
+// ===== Page recette : en-tête pleine largeur, photo et ingrédients à gauche, préparation à droite, minuteur en bulle =====
 (function () {
   const fiche = document.querySelector('.mq-fiche');
   const colTexte = fiche.querySelector('.mq-col-texte');   // devient la colonne de droite
@@ -625,16 +625,21 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const note = $('bloc-note');
   const etat = $('message-recette');
   const panneau = fiche.querySelector('.mq-minuteur');
+  const cuisiner = $('mq-cuisiner');
 
   onglets.remove(); // plus d'onglets : tout est visible
 
-  // Gauche : titre, infos, dates, puis (déjà dans l'ordre) photo et bouton, ingrédients, minuteur.
-  colPhoto.prepend(haut);
+  // En-tête sur toute la largeur : titre, infos + petit bouton « Commencer à cuisiner », dates, note.
+  haut.classList.add('mq-entete-fiche');
+  const ligneInfos = creer('div', 'mq-ligne-infos');
+  $('infos').before(ligneInfos);
+  ligneInfos.append($('infos'), cuisiner);
+  haut.append(note, etat);
+  // Gauche : photo, ingrédients, minuteur. Droite : préparation.
   panneau.before(ingredients);
-  // Droite : notes, message de chargement, préparation.
-  colTexte.replaceChildren(note, etat, preparation);
-  // La colonne de gauche passe en premier.
+  colTexte.replaceChildren(preparation);
   fiche.prepend(colPhoto);
+  fiche.prepend(haut);
 
   const montrerTout = () => {
     ingredients.hidden = false;
@@ -648,6 +653,46 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     montrerTout();
     return suite;
   };
+
+  // ---------- Minuteur : bulle ronde en bas à gauche + bandeau ----------
+  const bulle = creerBouton('', '', () => bandeau(!panneau.classList.contains('ouvert-fiche')));
+  bulle.id = 'mq-fab-minuteur';
+  bulle.setAttribute('aria-label', 'Minuteur');
+  bulle.setAttribute('aria-expanded', 'false');
+  const icone = creer('span', 'mq-fab-icone');
+  // Dessin fixe : aucun texte de recette ne passe par innerHTML.
+  icone.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5"/></svg>';
+  const tempsBulle = creer('span', 'mq-fab-temps');
+  bulle.append(icone, tempsBulle);
+  document.body.append(bulle);
+
+  function bandeau(ouvert) {
+    panneau.classList.toggle('ouvert-fiche', ouvert);
+    bulle.classList.toggle('ouvert', ouvert);
+    bulle.setAttribute('aria-expanded', String(ouvert));
+  }
+
+  // Le temps restant s'affiche sur la bulle tant qu'un minuteur tourne.
+  setInterval(() => {
+    const actifs = instruments.filter((i) => i.genre === 'minuteur' && i.etat !== 'arret');
+    const sonne = instruments.some((i) => i.etat === 'sonne');
+    const reste = (i) => Math.max(0, i.duree - ecoule(i));
+    const prochain = actifs.slice().sort((a, b) => reste(a) - reste(b))[0];
+    tempsBulle.textContent = sonne ? 'Terminé' : prochain ? texteDuree(Math.ceil(reste(prochain) / 1000) * 1000) : '';
+    bulle.classList.toggle('actif', Boolean(tempsBulle.textContent));
+    bulle.classList.toggle('sonne', sonne);
+  }, 500);
+
+  // Le bandeau se ferme en changeant d'écran, en ouvrant le mode cuisine, ou avec Échap.
+  const afficherEcranAvant = afficherEcran;
+  afficherEcran = function (nom) {
+    afficherEcranAvant(nom);
+    if (nom !== 'recette') bandeau(false);
+  };
+  cuisiner.addEventListener('click', () => bandeau(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panneau.classList.contains('ouvert-fiche')) bandeau(false);
+  });
 })();
 
 // ===== Menu latéral masqué sur la page recette =====
