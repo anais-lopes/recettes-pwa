@@ -314,7 +314,7 @@ dialog .groupe { margin-top: 12px; }
 #mq-menu button { font-size: 15px; }
 
 /* ---------- Accueil ---------- */
-.mq-chercher-btn { position: absolute; right: 7px; top: 50%; height: 42px; padding: 0 18px; transform: translateY(-50%); border: 0; border-radius: 21px; background: var(--terre); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mq-chercher-btn { position: absolute; right: 7px; top: 50%; height: 42px; padding: 0 18px; transform: translateY(-50%); border: 0; border-radius: 21px; background: var(--sable); color: var(--terre); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mq-chercher-btn:active { opacity: .8; }
 #recherche { padding-right: 140px; }
 
@@ -534,7 +534,7 @@ body .mq-fiche > .mq-entete-fiche { grid-column: 1 / -1; }
 /* En-tête : durée, personnes et petit bouton « Commencer à cuisiner » sur la même ligne */
 body .mq-ligne-infos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 10px 0 6px; }
 body .mq-ligne-infos .infos { margin: 0; }
-body #mq-cuisiner { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 6px 22px; border-radius: 20px; font-size: 15px; letter-spacing: .02em; }
+body #mq-cuisiner { width: auto; min-height: 48px; margin: 0 0 0 auto; padding: 8px 28px; border-radius: 999px; font-size: 16px; letter-spacing: .02em; }
 body #mq-cuisiner::before { content: '▶'; margin-right: 8px; font-size: 11px; }
 body .mq-entete-fiche .note { margin: 8px 0 0; min-height: 0; }
 
@@ -547,8 +547,7 @@ body .mq-col-photo .ingredients, body .mq-col-photo .ingredients li { font-size:
 /* Préparation : le titre est à la hauteur du haut de la photo, les étapes sont dans un seul cadre */
 body .mq-col-texte .mq-preparation > h2 { display: block; margin: 0 0 10px; font-size: 23px; line-height: 1.1; }
 body .mq-col-texte .etapes { padding: 4px 22px; border: 1px solid var(--ligne); border-radius: 18px; background: var(--carte); }
-body .mq-col-texte .etapes li { margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--ligne); border-radius: 0; background: transparent; box-shadow: none; }
-body .mq-col-texte .etapes li:last-child { border-bottom: 0; }
+body .mq-col-texte .etapes li { margin: 0; padding: 14px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 
 /* Minuteur : bulle ronde en bas à gauche, bandeau au-dessus quand on la touche */
 #mq-fab-minuteur { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: none; align-items: center; justify-content: center; gap: 8px; min-width: 56px; height: 56px; padding: 0; border: 0; border-radius: 28px; background: var(--accent-fond, var(--terre)); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
@@ -568,4 +567,20 @@ body .mq-col-photo > .mq-minuteur.ouvert-fiche { position: fixed; left: 16px; bo
 @media (max-width: 640px) {
   body .mq-fiche { grid-template-columns: minmax(0, 1fr); }
   body .mq-col-photo .photo { aspect-ratio: 16 / 9; }
+}
+
+/* ---------- Page recette : pas de smiley à côté du titre ---------- */
+body.mq #smiley { display: none !important; }
+
+/* ---------- Haut des pages harmonisé (iPad) ----------
+   Les boutons du haut (Ajouter, retour, Exporter…) passaient sous la barre d'état
+   de l'iPad, d'où l'effet flou. Toutes les pages commencent maintenant à la même
+   hauteur, sous la barre d'état. */
+:root { --haut-page: calc(env(safe-area-inset-top, 0px) + 22px); }
+@media (min-width: 641px) {
+  body.mq > main { padding-top: var(--haut-page); }
+  #ecran-recette { padding-top: 0; }
+  .mq-ajouter-haut { top: 0; }
+  .mq-retour-haut { top: var(--haut-page); }
+  #mq-menu { padding-top: var(--haut-page); }
 }
