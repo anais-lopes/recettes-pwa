@@ -516,20 +516,27 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   exporter.setAttribute('aria-label', 'Exporter (PDF / image)');
   exporter.replaceChildren(svg('<path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/>'));
 
-  // ---------- Bouton filtre dans la barre de recherche ----------
+  // ---------- Bouton « Rechercher » dans la barre de recherche ----------
+  // Lance la recherche sans clavier physique : ferme le clavier de l'écran
+  // et fait défiler jusqu'aux résultats. La touche Entrée fait la même chose.
   const bulle = $('recherche').closest('.bulle-recherche');
-  const filtre = document.createElement('button');
-  filtre.type = 'button';
-  filtre.className = 'mq-filtre-btn';
-  filtre.setAttribute('aria-label', 'Filtrer par rubrique');
-  filtre.append(svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'));
-  filtre.addEventListener('click', () => {
-    const entree = document.querySelector('#mq-menu [data-entree="recherche"]');
-    if (entree) entree.click();
-    // Les rubriques sont masquées sur « Recherche » : ce bouton les affiche à la demande.
-    document.body.dataset.filtres = 'ouvert';
+  const champRecherche = $('recherche');
+  const boutonChercher = document.createElement('button');
+  boutonChercher.type = 'button';
+  boutonChercher.className = 'mq-chercher-btn';
+  boutonChercher.textContent = 'Rechercher';
+  function lancerRecherche() {
+    if (!champRecherche.value.trim()) { champRecherche.focus(); return; }
+    champRecherche.blur(); // ferme le clavier de l'iPad
+    dessinerAccueil();
+    const resultats = $('titre-liste').closest('.mq-entete-liste') || $('cartes');
+    if (resultats) resultats.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  boutonChercher.addEventListener('click', lancerRecherche);
+  champRecherche.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); lancerRecherche(); }
   });
-  bulle.append(filtre);
+  bulle.append(boutonChercher);
 
   // // ---------- « Idée du jour » ----------
   // const entete = $('mq-voir-tout').parentElement;
