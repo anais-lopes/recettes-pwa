@@ -749,7 +749,19 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     });
     t.title = sansNumero(libelle);
     t.append(visuel, creer('span', 'tuile-nom', sansNumero(libelle)));
+    const gout = goutRubrique(nom);
+    if (gout) t.dataset.gout = gout; // couleur : sucré ou salé
     return t;
+  }
+
+  // ---------- Sucré ou salé, d'après le nom de la rubrique ----------
+  // « Mes favoris », « À tester », « Divers », boissons… : ni l'un ni l'autre (couleur neutre).
+  const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
+  const NEUTRE = /favori|a tester|autre|divers|boisson|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
+  function goutRubrique(nom) {
+    const t = simplifier(nom);
+    if (NEUTRE.test(t)) return '';
+    return SUCRE.test(t) ? 'sucre' : 'sale';
   }
 
   dessinerOvales = function () {
