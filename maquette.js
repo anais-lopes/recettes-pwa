@@ -758,8 +758,11 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   // « Mes favoris », « À tester », « Divers », boissons… : ni l'un ni l'autre (couleur neutre).
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
+  // Rubriques salées confirmées : elles passent avant tout le reste.
+  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
+    if (SALE.test(t)) return 'sale';
     if (NEUTRE.test(t)) return '';
     return SUCRE.test(t) ? 'sucre' : 'sale';
   }
@@ -782,7 +785,19 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       }
       tuiles.push(tuile(nom, nom, visuel));
     });
-    $('ovales').replaceChildren(...tuiles);
+    // Trois groupes : les rubriques mixtes, puis « Salé », puis « Sucré », chacun avec son titre.
+    const groupe = (g) => tuiles.filter((t) => (t.dataset.gout || '') === g);
+    const entete = (gout, texte) => {
+      const h = creer('div', 'ovales-titre', texte);
+      h.dataset.gout = gout;
+      return h;
+    };
+    const sale = groupe('sale'), sucre = groupe('sucre');
+    $('ovales').replaceChildren(
+      ...groupe(''),
+      ...(sale.length ? [entete('sale', 'Salé'), ...sale] : []),
+      ...(sucre.length ? [entete('sucre', 'Sucré'), ...sucre] : [])
+    );
   };
 
   // ---------- Roue dentée pour « Paramètres » ----------
