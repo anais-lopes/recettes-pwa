@@ -606,8 +606,8 @@ body .mq-ligne-infos #mq-cuisiner { margin-top: var(--decalage-start); }
 #ovales > .tuile.tuile-rub[data-gout="sucre"] { background: var(--tuile-sucre); }
 #ovales > .tuile.tuile-rub[data-gout="sale"] { background: var(--tuile-sale); }
 
-/* ---------- Listes de recettes : 5 recettes par ligne (iPad et ordinateur) ---------- */
+/* ---------- Listes de recettes : 6 recettes par ligne (iPad et ordinateur) ---------- */
 @media (min-width: 641px) {
-  .cartes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .cartes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .cartes .titre-carte { font-size: 16px; }
 }
