@@ -611,3 +611,15 @@ body .mq-ligne-infos #mq-cuisiner { margin-top: var(--decalage-start); }
   .cartes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .cartes .titre-carte { font-size: 16px; }
 }
+
+/* ---------- Accueil : séparation nette Salé / Sucré ---------- */
+.ovales-titre { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 18px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ovales-titre::after { content: ''; flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .35; }
+.ovales-titre[data-gout="sale"] { color: #5C7A3A; }
+.ovales-titre[data-gout="sucre"] { color: #B5546A; }
+:root[data-theme="dark"] .ovales-titre[data-gout="sale"] { color: #A9C77F; }
+:root[data-theme="dark"] .ovales-titre[data-gout="sucre"] { color: #E59AAB; }
+/* Couleurs plus franches + liseré de couleur en haut de chaque tuile */
+:root { --tuile-sucre: #F5CFD3; --tuile-sale: #D3E0BC; }
+#ovales > .tuile.tuile-rub[data-gout="sucre"] { box-shadow: inset 0 5px 0 #D9798C; }
+#ovales > .tuile.tuile-rub[data-gout="sale"] { box-shadow: inset 0 5px 0 #7F9F55; }
