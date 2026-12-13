@@ -36,6 +36,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     favoris: '<path d="M12 20S3 14.5 3 8.5C3 5.5 5.3 4 7.5 4c2 0 3.5 1.2 4.5 2.8C13 5.2 14.5 4 16.5 4 18.7 4 21 5.5 21 8.5 21 14.5 12 20 12 20z"/>',
     historique: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
     ajouter: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    atester: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/>',
     utile: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
     reglages: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     rubrique: '<path d="M4 4v6a3 3 0 006 0V4M7 4v16M17 4c-2 2-3 5-3 8h3v8"/>',
@@ -85,7 +86,12 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     entree('accueil', 'Accueil', () => allerA('Toutes')),
     entree('recherche', 'Recherche', () => { allerA('Tout'); $('recherche').focus(); }),
     entree('favoris', 'Favoris', () => allerA('Favoris')),
-    entree('historique', 'Historique', () => allerA('Historique'))
+    entree('historique', 'Historique', () => allerA('Historique')),
+    entree('atester', 'À tester', () => {
+      const rubrique = RUBRIQUES.find(estATester);
+      if (rubrique) allerA(rubrique);
+      else alert('Aucune rubrique « À tester » pour le moment.');
+    })
   );
 
   // Tes boutons existants sont déplacés : ils gardent leur action.
@@ -232,7 +238,8 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       actif = texteCherche() || selection === 'Tout' ? 'recherche'
         : selection === 'Toutes' ? 'accueil'
           : selection === 'Favoris' ? 'favoris'
-            : selection === 'Historique' ? 'historique' : 'recherche';
+            : selection === 'Historique' ? 'historique'
+              : estATester(selection) ? 'atester' : 'recherche';
     } else if (visible('ajout')) actif = 'ajouter';
     else if (visible('utile')) actif = 'utile';
     else if (visible('reglages')) actif = 'reglages';
@@ -787,13 +794,11 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     return SUCRE.test(t) ? 'sucre' : 'sale';
   }
 
+  // Pas de tuile sur l'accueil : « À tester » est dans le menu latéral, « Autre » est retirée.
+  const masquee = (nom) => estATester(nom) || /^autres?$/.test(simplifier(sansNumero(nom)).trim());
+
   dessinerOvales = function () {
-    // La tuile « Mes favoris » porte le smiley jaune (🙂 si l'image n'est pas encore chargée).
-    const smiley = creerSmiley('icone-rubrique');
-    if (smiley.tagName === 'IMG') smiley.alt = '';
-    else smiley.className = 'tuile-emoji';
-    const tuiles = [tuile('Favoris', 'Mes favoris', smiley)];
-    RUBRIQUES.forEach((nom) => {
+    const tuiles = RUBRIQUES.filter((nom) => !masquee(nom)).map((nom) => {
       const src = typeof IMAGES !== 'undefined' ? IMAGES[cleImage(nom)] : '';
       let visuel;
       if (src) {
@@ -803,9 +808,9 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       } else {
         visuel = creer('span', 'tuile-emoji', emojiPour(nom));
       }
-      tuiles.push(tuile(nom, nom, visuel));
+      return tuile(nom, nom, visuel);
     });
-    // En haut, les rubriques mixtes ; dessous, deux colonnes : « Salé » | « Sucré ».
+    // Deux colonnes « Salé » | « Sucré », puis en bas les autres rubriques (boissons…).
     const groupe = (g) => tuiles.filter((t) => (t.dataset.gout || '') === g);
     const boite = (classe, ...enfants) => {
       const b = creer('div', classe);
@@ -818,8 +823,8 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       return boite('ovales-colonne', titre, boite('ovales-grille', ...groupe(gout)));
     };
     $('ovales').replaceChildren(
-      boite('ovales-grille ovales-mixtes', ...groupe('')),
-      boite('ovales-colonnes', colonne('sale', 'Salé'), colonne('sucre', 'Sucré'))
+      boite('ovales-colonnes', colonne('sale', 'Salé'), colonne('sucre', 'Sucré')),
+      boite('ovales-grille ovales-mixtes', ...groupe(''))
     );
   };
 
