@@ -344,7 +344,7 @@
   bouton.dataset.entree = 'ajouter';
   bouton.setAttribute('aria-label', 'Ajouter une recette');
   bouton.append(creer('span', 'mq-ajouter-long', '+ Ajouter une recette'), creer('span', 'mq-ajouter-court', '+ Ajouter'));
-  menuLateral.querySelector('[data-entree="historique"]').after(bouton);
+  menuLateral.querySelector('[data-entree="utile"]').after(bouton);
 
   dessinerCases([]);
   dessinerApercu();
