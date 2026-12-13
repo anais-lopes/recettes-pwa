@@ -582,8 +582,8 @@ body .mq-ligne-infos #mq-cuisiner { margin-top: var(--decalage-start); }
 
 /* ---------- Accueil : rubriques sucrées et salées en deux couleurs ----------
    Change les deux couleurs ici si tu veux d'autres teintes. */
-:root { --tuile-sucre: #F8DCD6; --tuile-sale: #DFE6CF; --tuile-neutre: #EFE6D2; }
-:root[data-theme="dark"] { --tuile-sucre: #46302B; --tuile-sale: #2E3524; --tuile-neutre: #2F271D; }
+:root { --tuile-sucre: #F8E0D2; --tuile-sale: #E6E6D3; --tuile-neutre: #EFE6D2; }
+:root[data-theme="dark"] { --tuile-sucre: #3C2B21; --tuile-sale: #303222; --tuile-neutre: #2F271D; }
 
 /* ---------- Listes de recettes : 6 recettes par ligne (iPad et ordinateur) ---------- */
 @media (min-width: 641px) {
@@ -594,12 +594,10 @@ body .mq-ligne-infos #mq-cuisiner { margin-top: var(--decalage-start); }
 /* ---------- Accueil : séparation nette Salé / Sucré ---------- */
 .ovales-titre { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 18px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .ovales-titre::after { content: ''; flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .35; }
-.ovales-titre[data-gout="sale"] { color: #5C7A3A; }
-.ovales-titre[data-gout="sucre"] { color: #B5546A; }
-:root[data-theme="dark"] .ovales-titre[data-gout="sale"] { color: #A9C77F; }
-:root[data-theme="dark"] .ovales-titre[data-gout="sucre"] { color: #E59AAB; }
-/* Couleurs plus franches + liseré de couleur en haut de chaque tuile */
-:root { --tuile-sucre: #F5CFD3; --tuile-sale: #D3E0BC; }
+.ovales-titre[data-gout="sale"] { color: #5C6143; }
+.ovales-titre[data-gout="sucre"] { color: #AE4F2C; }
+:root[data-theme="dark"] .ovales-titre[data-gout="sale"] { color: #BDC29C; }
+:root[data-theme="dark"] .ovales-titre[data-gout="sucre"] { color: #E8A584; }
 
 /* ============================================================
    Barre du haut : flèche retour + recherche, alignées, sur tous les onglets
@@ -636,25 +634,26 @@ body[data-ecran]:not([data-ecran="accueil"]) #mq-menu [data-entree="ajouter"] { 
 
 /* ---------- Accueil : deux colonnes Salé | Sucré, tuiles en rectangles ---------- */
 #ovales { display: block; }
-.ovales-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); grid-auto-rows: 1fr; gap: 12px; align-content: start; }
-.ovales-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 8px; }
+.ovales-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; } /* une rubrique par ligne */
+.ovales-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ovales-mixtes { margin-top: 24px; } /* boissons… en bas de page */
 .ovales-colonne { min-width: 0; }
 .ovales-colonne:first-child { padding-right: 18px; border-right: 3px solid var(--ligne); }
 .ovales-colonne:last-child { padding-left: 18px; }
 .ovales-colonne .ovales-titre { margin: 14px 0 12px; }
-#ovales .tuile.tuile-rub { flex-direction: row; justify-content: flex-start; gap: 10px; min-width: 0; min-height: 76px; padding: 14px 12px 10px; background: var(--tuile-neutre); text-align: left; }
-#ovales .tuile.tuile-rub[data-gout="sucre"] { background: var(--tuile-sucre); box-shadow: inset 0 5px 0 #D9798C; }
-#ovales .tuile.tuile-rub[data-gout="sale"] { background: var(--tuile-sale); box-shadow: inset 0 5px 0 #7F9F55; }
+#ovales .tuile.tuile-rub { flex-direction: row; justify-content: flex-start; gap: 10px; min-width: 0; min-height: 76px; padding: 12px; background: var(--tuile-neutre); box-shadow: none; text-align: left; }
+#ovales .tuile.tuile-rub[data-gout="sucre"] { background: var(--tuile-sucre); }
+#ovales .tuile.tuile-rub[data-gout="sale"] { background: var(--tuile-sale); }
 #ovales .tuile.tuile-rub .icone-rubrique { flex-shrink: 0; width: 42px; height: 42px; }
 #ovales .tuile-emoji { flex-shrink: 0; font-size: 34px; }
 /* Le nom s'affiche en entier, sur autant de lignes que nécessaire */
 #ovales .tuile-nom { display: block; min-width: 0; overflow: visible; -webkit-line-clamp: unset; line-height: 1.2; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
-  .ovales-grille { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .ovales-mixtes { grid-template-columns: 1fr 1fr; }
+  .ovales-grille { gap: 8px; }
   .ovales-colonne:first-child { padding-right: 8px; }
   .ovales-colonne:last-child { padding-left: 8px; }
   .ovales-colonne .ovales-titre { font-size: 18px; }
+  #mq-menu button { font-size: 9.5px; }
   #ovales .tuile.tuile-rub { gap: 6px; padding: 12px 8px 8px; font-size: 14px; }
   #ovales .tuile.tuile-rub .icone-rubrique { width: 30px; height: 30px; }
   #ovales .tuile-emoji { font-size: 24px; }
