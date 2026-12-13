@@ -104,18 +104,12 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       e.preventDefault();
       return;
     }
+    // Chaque entrée du menu repart avec une recherche vide.
+    if (e.target.closest('button')) $('recherche').value = '';
     // Chaque entrée du menu repart sans les rubriques ; le bouton filtre peut les rouvrir.
     delete document.body.dataset.filtres;
   }, true);
   document.body.append(menuLateral);
-  // Pages « liste » (rubrique, recherche, favoris, historique) : plus de barre latérale, mais une flèche retour.
-  const retourHaut = creerBouton('bouton contour mq-icone-bouton mq-retour-haut', '←', () => {
-    $('recherche').value = '';
-    allerA('Toutes');
-  });
-  retourHaut.setAttribute('aria-label', 'Retour à l’accueil');
-  $('ecran-accueil').prepend(retourHaut);
-
   // ---------- 2. Accueil ----------
   const bulle = $('recherche').closest('.bulle-recherche');
   const corps = bulle.parentElement;
@@ -127,10 +121,36 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   zoneAncienMenu.classList.add('mq-cache');
   ancienAccueil.classList.add('mq-cache');
 
-  const bonjour = creer('div', 'mq-bonjour');
-  bonjour.append(creer('h2', '', 'Bonjour !'), creer('p', '', 'Quelle recette te fait envie aujourd’hui ?'));
-  corps.insertBefore(bonjour, bulle);
   bulle.after($('ovales'));
+
+  // ---------- Barre du haut, commune à tous les onglets : flèche retour + recherche ----------
+  const tete = creer('div');
+  tete.id = 'mq-tete';
+  const retourTete = creerBouton('bouton contour mq-icone-bouton mq-retour-tete', '←', () => {
+    if (visible('accueil')) { // page d'une rubrique, favoris, historique…
+      $('recherche').value = '';
+      allerA('Toutes');
+      return;
+    }
+    // Utile, Minuteur, Paramètres : même effet que leur ancien bouton « Retour ».
+    const ecran = ECRANS.find(visible);
+    const ancien = ecran && document.querySelector('#ecran-' + ecran + ' .retour');
+    if (ancien) ancien.click();
+  });
+  retourTete.setAttribute('aria-label', 'Retour');
+  tete.append(retourTete, bulle);
+  $('ecran-accueil').before(tete);
+
+  // Taper dans la recherche depuis un autre onglet affiche les résultats.
+  $('recherche').addEventListener('input', () => {
+    if (visible('accueil')) return;
+    if ((visible('ajout') && !confirm('Quitter l’ajout de recette sans enregistrer ?')) || !peutQuitter()) {
+      $('recherche').value = '';
+      return;
+    }
+    afficherEcran('accueil');
+    dessinerAccueil();
+  });
 
   const enteteListe = creer('div', 'mq-entete-liste');
   const voirTout = creerBouton('mq-lien', 'Voir tout →', () => allerA('Tout'));
@@ -759,7 +779,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
-  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse/;
+  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
     if (SALE.test(t)) return 'sale';
@@ -785,18 +805,21 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
       }
       tuiles.push(tuile(nom, nom, visuel));
     });
-    // Trois groupes : les rubriques mixtes, puis « Salé », puis « Sucré », chacun avec son titre.
+    // En haut, les rubriques mixtes ; dessous, deux colonnes : « Salé » | « Sucré ».
     const groupe = (g) => tuiles.filter((t) => (t.dataset.gout || '') === g);
-    const entete = (gout, texte) => {
-      const h = creer('div', 'ovales-titre', texte);
-      h.dataset.gout = gout;
-      return h;
+    const boite = (classe, ...enfants) => {
+      const b = creer('div', classe);
+      b.append(...enfants);
+      return b;
     };
-    const sale = groupe('sale'), sucre = groupe('sucre');
+    const colonne = (gout, texte) => {
+      const titre = creer('div', 'ovales-titre', texte);
+      titre.dataset.gout = gout;
+      return boite('ovales-colonne', titre, boite('ovales-grille', ...groupe(gout)));
+    };
     $('ovales').replaceChildren(
-      ...groupe(''),
-      ...(sale.length ? [entete('sale', 'Salé'), ...sale] : []),
-      ...(sucre.length ? [entete('sucre', 'Sucré'), ...sucre] : [])
+      boite('ovales-grille ovales-mixtes', ...groupe('')),
+      boite('ovales-colonnes', colonne('sale', 'Salé'), colonne('sucre', 'Sucré'))
     );
   };
 
