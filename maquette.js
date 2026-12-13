@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 // ===== Style « maquette » : menu latéral, accueil, Voir tout, minuteur, mode cuisine =====
 // Chargé APRÈS app.js, AVANT gestion.js, ajout.js et favori.js.
 // Un numéro au début du nom d'une rubrique (« 2 - Plats ») sert à l'ordre : on le cache à l'affichage.
@@ -794,7 +785,6 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|alcool|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
-  // Les deux rubriques composées ci-dessous sont volontairement classées en salé.
   const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*biscuit.*chausson.*roule.*souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
@@ -818,13 +808,21 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     + '<path d="M28 9.500c0-3 2-4.500 4.500-5" stroke="#4E7A34" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>';
   function iconeChoisie(nom) {
     const t = simplifier(nom);
+
     // Icônes personnalisées : elles passent avant les images du dossier IMAGES.
-    if (/legumes?.*accompagnements?|accompagnements?.*legumes?/.test(t)) return creer('span', 'tuile-emoji', '🥦');
-    if (/pains? du monde/.test(t)) return creer('span', 'tuile-emoji', '🥖');
-    if (/confitures?/.test(t)) return creer('span', 'tuile-emoji', '🫙');
-    if (/gateaux? individuels?/.test(t)) return creer('span', 'tuile-emoji', '🧁');
-    if (/bouchees.*terrines?.*pates?.*rillettes|bouchees|terrines.*pates.*rillettes/.test(t)) return creer('span', 'tuile-emoji', '🥪');
-    if (/cake.*biscuit.*chausson.*roules?.*souffles?/.test(t)) return creer('span', 'tuile-emoji', '🥧');
+    if (/legume.*accompagnement|accompagnement.*legume/.test(t)) return creer('span', 'tuile-emoji', '🥦');
+    if (/pain.*monde|monde.*pain/.test(t)) return creer('span', 'tuile-emoji', '🥖');
+    if (/confiture/.test(t)) return creer('span', 'tuile-emoji', '🫙');
+    if (/gateaux? individuels?|individuels? gateaux?/.test(t)) return creer('span', 'tuile-emoji', '🧁');
+
+    // Rubriques salées composées.
+    if (/bouchees?.*terrines?.*pates?.*rillettes|bouchees|terrines?.*pates?.*rillettes/.test(t)) {
+      return creer('span', 'tuile-emoji', '🧀');
+    }
+    if (/cake.*biscuit.*chausson.*roules?.*souffles?/.test(t)) {
+      return creer('span', 'tuile-emoji', '🥧');
+    }
+
     if (/chausson/.test(t)) return creer('span', 'tuile-emoji', '🥟');
     if (/(gateau|cake).*chocolat/.test(t)) {
       const span = creer('span', 'tuile-emoji tuile-dessin');
