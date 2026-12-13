@@ -334,16 +334,17 @@
     if (fichier) lireRecettePhoto(fichier);
   }));
 
-  // ---------- Bouton en haut à droite de l'accueil ----------
-  const accueil = $('ecran-accueil');
-  const haut = creerBouton('bouton principal mq-ajouter-haut', '', () => {
+  // ---------- Bouton dans le menu latéral (visible sur l'accueil seulement, voir style.css) ----------
+  const menuLateral = $('mq-menu');
+  const bouton = creerBouton('', '', () => {
     if (!enLigne()) return alert('Ajouter une recette demande une connexion.');
     vider();
     montrer('choix');
   });
-  haut.append(creer('span', 'mq-ajouter-long', '+ Ajouter une recette'), creer('span', 'mq-ajouter-court', '+ Ajouter'));
-  haut.setAttribute('aria-label', 'Ajouter une recette');
-  accueil.prepend(haut);
+  bouton.dataset.entree = 'ajouter';
+  bouton.setAttribute('aria-label', 'Ajouter une recette');
+  bouton.append(creer('span', 'mq-ajouter-long', '+ Ajouter une recette'), creer('span', 'mq-ajouter-court', '+ Ajouter'));
+  menuLateral.querySelector('[data-entree="historique"]').after(bouton);
 
   dessinerCases([]);
   dessinerApercu();
