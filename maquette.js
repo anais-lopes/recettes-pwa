@@ -264,7 +264,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     const complet = favorites().length >= 4;
     epingler.hidden = !estRubrique || dejaFavorite;
     epingler.disabled = complet;
-    epingler.textContent = complet ? '4 rubriques favorites maximum' : '☆ Mettre sur l’accueil';
+    epingler.textContent = '☆ Mettre sur l’accueil';
     $('btn-retirer').hidden = !estRubrique || !dejaFavorite;
 
     if (barreTri) barreTri.hidden = vue() === 'accueil' || vue() === 'historique';
@@ -785,7 +785,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|alcool|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
-  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*biscuit.*chausson.*roule.*souffle/;
+  const SALE = /blini|croque|entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*biscuit.*chausson.*roule.*souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
     if (SALE.test(t)) return 'sale';
@@ -806,14 +806,35 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     + '<path d="M6 22.6 42 21v4c-2 0-2 3.5-4.500 3.500s-2-3-4.500-3-2 5-5 5-2-4.500-5-4.500-2.500 3-5 3-2.500-3-5-2.800-2 4-4.500 4S6 27 6 26z" fill="#4A2414"/>'
     + '<circle cx="28" cy="13.500" r="4.600" fill="#D93A49"/><circle cx="26.500" cy="12" r="1.300" fill="#F5919B"/>'
     + '<path d="M28 9.500c0-3 2-4.500 4.500-5" stroke="#4E7A34" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>';
+
+  // Dessins fixes pour les rubriques ci-dessous (aucun texte de recette ne passe par innerHTML).
+  const dessinRub = (contenu) => {
+    const s = creer('span', 'tuile-emoji tuile-dessin');
+    s.innerHTML = '<svg viewBox="0 0 48 48" width="1em" height="1em" aria-hidden="true">' + contenu + '</svg>';
+    return s;
+  };
+  const BROCOLI = '<path d="M19 28h10l2 14a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2z" fill="#9CC46B"/>'
+    + '<circle cx="14" cy="23" r="8" fill="#3F7D2E"/><circle cx="34" cy="23" r="8" fill="#3F7D2E"/>'
+    + '<circle cx="24" cy="15" r="9" fill="#4C9438"/><circle cx="19" cy="26" r="7" fill="#4C9438"/><circle cx="29" cy="26" r="7" fill="#3F7D2E"/>';
+  const BAGUETTE = '<g transform="rotate(-35 24 24)"><rect x="1" y="16" width="46" height="16" rx="8" fill="#D9A25B"/>'
+    + '<path d="M11 18l4 12M20 18l4 12M29 18l4 12M38 18l3 12" stroke="#A8692B" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>';
+  const POT_CONFITURE = '<rect x="12" y="5" width="24" height="8" rx="2.500" fill="#C9473A"/>'
+    + '<path d="M13 13h22v3c3 2 5 5 5 9v13a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V25c0-4 2-7 5-9z" fill="#B3263E"/>'
+    + '<path d="M13 13h22v3c3 2 5 5 5 9v13a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V25c0-4 2-7 5-9z" fill="none" stroke="#E7C9CF" stroke-width="1.500"/>'
+    + '<rect x="14" y="26" width="20" height="12" rx="2" fill="#FBF3E9"/><path d="M18 32h12" stroke="#B3263E" stroke-width="2" stroke-linecap="round"/>';
+  const CUPCAKE = '<path d="M12 27h24l-3 15a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z" fill="#E0A458"/>'
+    + '<path d="M19 28l1 15M24 28v16M29 28l-1 15" stroke="#B9782F" stroke-width="1.500" fill="none"/>'
+    + '<path d="M9 28c-1-6 3-9 7-9 0-5 4-8 8-8s8 3 8 8c4 0 8 3 7 9z" fill="#F29BB5"/>'
+    + '<circle cx="24" cy="8" r="3.500" fill="#D93A49"/>';
+
   function iconeChoisie(nom) {
     const t = simplifier(nom);
 
     // Icônes personnalisées : elles passent avant les images du dossier IMAGES.
-    if (/legume.*accompagnement|accompagnement.*legume/.test(t)) return creer('span', 'tuile-emoji', '🥦');
-    if (/pain.*monde|monde.*pain/.test(t)) return creer('span', 'tuile-emoji', '🥖');
-    if (/confiture/.test(t)) return creer('span', 'tuile-emoji', '🫙');
-    if (/gateaux? individuels?|individuels? gateaux?/.test(t)) return creer('span', 'tuile-emoji', '🧁');
+    if (t.includes('legume') && t.includes('accompagn')) return dessinRub(BROCOLI);
+    if (t.includes('pain') && t.includes('monde')) return dessinRub(BAGUETTE);
+    if (t.includes('confiture')) return dessinRub(POT_CONFITURE);
+    if (t.includes('individuel')) return dessinRub(CUPCAKE);
 
     // Rubriques salées composées.
     if (/bouchees?.*terrines?.*pates?.*rillettes|bouchees|terrines?.*pates?.*rillettes/.test(t)) {
@@ -912,6 +933,3 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     setTimeout(revenir, 150); // au cas où la mise en page bouge encore
   }));
 })();
-
-
-
