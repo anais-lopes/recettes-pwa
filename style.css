@@ -626,7 +626,7 @@ body.mq:not([data-ecran]), body.mq[data-ecran="accueil"] { background-image: rad
 }
 
 /* ---------- Menu latéral : « Ajouter une recette » (accueil seulement) ---------- */
-#mq-menu [data-entree="ajouter"] { justify-content: center; margin: 14px 0; padding: 10px 8px; background: var(--terre); color: #fff; font-weight: 600; line-height: 1.2; text-align: center; }
+#mq-menu [data-entree="ajouter"] { justify-content: center; margin: 8px 0; padding: 10px 8px; background: var(--terre); color: #fff; font-weight: 600; line-height: 1.2; text-align: center; }
 #mq-menu [data-entree="ajouter"]:hover { background: var(--terre); filter: brightness(1.08); }
 :root[data-theme="dark"] #mq-menu [data-entree="ajouter"] { background: var(--accent-fond); }
 body[data-ecran]:not([data-ecran="accueil"]) #mq-menu [data-entree="ajouter"] { display: none; }
@@ -636,16 +636,18 @@ body[data-ecran]:not([data-ecran="accueil"]) #mq-menu [data-entree="ajouter"] { 
 #ovales { display: block; }
 .ovales-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; } /* une rubrique par ligne */
 .ovales-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.ovales-mixtes { margin-top: 24px; } /* boissons… en bas de page */
+/* Boissons… en bas de page : même largeur que les rectangles des colonnes */
+.ovales-mixtes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 39px; margin-top: 24px; }
 .ovales-colonne { min-width: 0; }
 .ovales-colonne:first-child { padding-right: 18px; border-right: 3px solid var(--ligne); }
 .ovales-colonne:last-child { padding-left: 18px; }
 .ovales-colonne .ovales-titre { margin: 14px 0 12px; }
-#ovales .tuile.tuile-rub { flex-direction: row; justify-content: flex-start; gap: 10px; min-width: 0; min-height: 76px; padding: 12px; background: var(--tuile-neutre); box-shadow: none; text-align: left; }
+#ovales .tuile.tuile-rub { flex-direction: row; justify-content: flex-start; gap: 10px; min-width: 0; min-height: 54px; padding: 6px 12px; background: var(--tuile-neutre); box-shadow: none; text-align: left; }
 #ovales .tuile.tuile-rub[data-gout="sucre"] { background: var(--tuile-sucre); }
 #ovales .tuile.tuile-rub[data-gout="sale"] { background: var(--tuile-sale); }
-#ovales .tuile.tuile-rub .icone-rubrique { flex-shrink: 0; width: 42px; height: 42px; }
-#ovales .tuile-emoji { flex-shrink: 0; font-size: 34px; }
+#ovales .tuile.tuile-rub .icone-rubrique { flex-shrink: 0; width: 32px; height: 32px; }
+#ovales .tuile-emoji { flex-shrink: 0; font-size: 28px; line-height: 1; }
+#ovales .tuile-dessin svg { display: block; width: 1.15em; height: 1.15em; }
 /* Le nom s'affiche en entier, sur autant de lignes que nécessaire */
 #ovales .tuile-nom { display: block; min-width: 0; overflow: visible; -webkit-line-clamp: unset; line-height: 1.2; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
@@ -654,7 +656,8 @@ body[data-ecran]:not([data-ecran="accueil"]) #mq-menu [data-entree="ajouter"] { 
   .ovales-colonne:last-child { padding-left: 8px; }
   .ovales-colonne .ovales-titre { font-size: 18px; }
   #mq-menu button { font-size: 9.5px; }
-  #ovales .tuile.tuile-rub { gap: 6px; padding: 12px 8px 8px; font-size: 14px; }
+  .ovales-mixtes { column-gap: 19px; }
+  #ovales .tuile.tuile-rub { gap: 6px; min-height: 48px; padding: 5px 8px; font-size: 14px; }
   #ovales .tuile.tuile-rub .icone-rubrique { width: 30px; height: 30px; }
-  #ovales .tuile-emoji { font-size: 24px; }
+  #ovales .tuile-emoji { font-size: 22px; }
 }
