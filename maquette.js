@@ -84,7 +84,6 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
   menuLateral.append(
     entree('accueil', 'Accueil', () => allerA('Toutes')),
-    entree('recherche', 'Recherche', () => { allerA('Tout'); $('recherche').focus(); }),
     entree('favoris', 'Favoris', () => allerA('Favoris')),
     entree('historique', 'Historique', () => allerA('Historique')),
     entree('atester', 'À tester', () => {
@@ -784,7 +783,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   // ---------- Sucré ou salé, d'après le nom de la rubrique ----------
   // « Mes favoris », « À tester », « Divers », boissons… : ni l'un ni l'autre (couleur neutre).
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
-  const NEUTRE = /favori|a tester|autre|divers|boisson|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
+  const NEUTRE = /favori|a tester|autre|divers|boisson|alcool|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
   const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle/;
   function goutRubrique(nom) {
@@ -794,13 +793,35 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     return SUCRE.test(t) ? 'sucre' : 'sale';
   }
 
-  // Pas de tuile sur l'accueil : « À tester » est dans le menu latéral, « Autre » est retirée.
-  const masquee = (nom) => estATester(nom) || /^autres?$/.test(simplifier(sansNumero(nom)).trim());
+  // Pas de tuile sur l'accueil : « À tester » est dans le menu latéral, « Z-autres » est retirée.
+  const masquee = (nom) => estATester(nom) || /^(z+[\s._-]*)?autres?\b/.test(simplifier(sansNumero(nom)).trim());
+
+  // Icônes choisies pour certaines rubriques (elles remplacent l'image ou l'emoji par défaut).
+  const GATEAU_CHOCOLAT = '<svg viewBox="0 0 48 48" width="1em" height="1em" aria-hidden="true">'
+    + '<ellipse cx="24" cy="40" rx="22" ry="5" fill="#D9DEE4"/><ellipse cx="24" cy="39" rx="19" ry="3.6" fill="#F4F6F8"/>'
+    + '<path d="M6 22 30 13l12 9v14L6 39z" fill="#7A4326"/>'
+    + '<path d="M6 28.5 42 27v3.2L6 32.2z" fill="#C98B5E"/>'
+    + '<path d="M42 22v14l-4 .4V22.4z" fill="#5E311B"/>'
+    + '<path d="M6 22 30 13l12 9-36 1.600z" fill="#4A2414"/>'
+    + '<path d="M6 22.6 42 21v4c-2 0-2 3.5-4.500 3.500s-2-3-4.500-3-2 5-5 5-2-4.500-5-4.500-2.500 3-5 3-2.500-3-5-2.800-2 4-4.500 4S6 27 6 26z" fill="#4A2414"/>'
+    + '<circle cx="28" cy="13.500" r="4.600" fill="#D93A49"/><circle cx="26.500" cy="12" r="1.300" fill="#F5919B"/>'
+    + '<path d="M28 9.500c0-3 2-4.500 4.500-5" stroke="#4E7A34" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>';
+  function iconeChoisie(nom) {
+    const t = simplifier(nom);
+    if (/chausson/.test(t)) return creer('span', 'tuile-emoji', '🥟');
+    if (/(gateau|cake).*chocolat/.test(t)) {
+      const span = creer('span', 'tuile-emoji tuile-dessin');
+      span.innerHTML = GATEAU_CHOCOLAT;
+      return span;
+    }
+    return null;
+  }
 
   dessinerOvales = function () {
     const tuiles = RUBRIQUES.filter((nom) => !masquee(nom)).map((nom) => {
       const src = typeof IMAGES !== 'undefined' ? IMAGES[cleImage(nom)] : '';
-      let visuel;
+      let visuel = iconeChoisie(nom);
+      if (visuel) return tuile(nom, nom, visuel);
       if (src) {
         visuel = creer('img', 'icone-rubrique');
         visuel.src = src;
