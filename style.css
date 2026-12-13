@@ -93,7 +93,7 @@ body[data-vue="accueil"] #mq-filtres, body[data-vue="historique"] #mq-filtres { 
 .mq-puce { min-height: 44px; padding: 6px 18px; border: 1px solid var(--ligne); border-radius: 22px; background: var(--carte); font-size: 16px; }
 .mq-puce.actif { border-color: var(--olive); background: var(--olive); color: #fff; }
 .mq-actions-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 4px; }
-#btn-retirer, #mq-epingler { display: inline-block; min-height: 40px; margin: 0; padding: 6px 18px; font-weight: 400; }
+#btn-retirer, #mq-epingler, #mq-renommer { display: inline-block; min-height: 40px; margin: 0; padding: 6px 18px; font-weight: 400; }
 .barre-tri { display: flex; justify-content: flex-end; margin: 0 0 16px; }
 .barre-tri label { flex-direction: row; align-items: center; gap: 10px; margin: 0; font-weight: 500; }
 .barre-tri select { width: auto; min-height: 44px; border-radius: 22px; }
