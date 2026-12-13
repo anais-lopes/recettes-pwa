@@ -754,7 +754,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     [/confiture|miel|compote/, '🍯'], [/pain|brioche|levain/, '🍞'], [/viennoiserie|petit dej|brunch/, '🥐'],
     [/volaille|poulet|dinde|canard/, '🍗'], [/viande|boeuf|porc|veau|agneau|grill|barbecue/, '🥩'],
     [/crevette|huitre|crustace|coquillage|mer/, '🦐'], [/poisson/, '🐟'],
-    [/gratin|fromage|raclette|fondue/, '🧀'], [/legume/, '🥕'], [/riz|risotto/, '🍚'],
+    [/gratin|fromage|raclette|fondue/, '🧀'], [/légumes/, '🥕'], [/riz|risotto/, '🍚'],
     [/curry|indien/, '🍛'], [/asiat|japon|sushi|chinois|thai/, '🍣'], [/mexic|tacos/, '🌮'],
     [/oeuf|omelette/, '🥚'], [/sauce|condiment|marinade/, '🧂'],
     [/boisson|cocktail|jus|smoothie|limonade/, '🍹'], [/cafe/, '☕'],
@@ -785,7 +785,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|alcool|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
-  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle/;
+  const SALE = /entree|crudite|legume|accompagnement|pizza|fougasse|chausson|croque|blinis|souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
     if (SALE.test(t)) return 'sale';
