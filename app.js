@@ -310,9 +310,7 @@ function dessinerMenu() {
   const complet = choisies.length >= MAX_EPINGLEES;
   const favoris = creerBouton('favoris', '', () => choisir('Favoris'));
   favoris.append(creer('span', '', 'Favoris'), creerSmiley('mini-smiley'));
-  const aide = creer('p', '', complet
-    ? '4 rubriques favorites maximum : retires-en une pour en ajouter.'
-    : '☆ : ajouter aux rubriques favorites.');
+  const aide = creer('p', '', '☆ : ajouter aux rubriques favorites.');
   const lignes = RUBRIQUES.filter((nom) => !choisies.includes(nom)).map((nom) => {
     const ligne = creer('div', 'menu-ligne');
     const etoile = creerBouton('etoile', '☆', (evenement) => {
