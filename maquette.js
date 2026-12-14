@@ -745,7 +745,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   // ---------- Icônes des rubriques ----------
   // Une image du dossier d'images (nom du fichier = nom de la rubrique) passe avant ces emojis.
   const EMOJIS = [
-    [/a tester/, '🧪'], [/veg/, '🌱'], [/aperitif|apero/, '🥂'],
+    [/a tester/, '🧪'], [/aperitif|apero/, '🥂'],
     [/entree|salade/, '🥗'], [/soupe|potage|veloute|bouillon/, '🍲'],
     [/pizza/, '🍕'], [/quiche|tarte|tourte/, '🥧'], [/pate|nouille|lasagne|spaghetti/, '🍝'],
     [/burger/, '🍔'], [/sandwich|wrap/, '🥪'], [/crepe|gaufre|pancake/, '🥞'],
@@ -754,10 +754,9 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     [/confiture|miel|compote/, '🍯'], [/pain|brioche|levain/, '🍞'], [/viennoiserie|petit dej|brunch/, '🥐'],
     [/volaille|poulet|dinde|canard/, '🍗'], [/viande|boeuf|porc|veau|agneau|grill|barbecue/, '🥩'],
     [/crevette|huitre|crustace|coquillage|mer/, '🦐'], [/poisson/, '🐟'],
-    [/gratin|fromage|raclette|fondue/, '🧀'], [/legume/, '🥕'], [/riz|risotto/, '🍚'],
-    [/curry|indien/, '🍛'], [/asiat|japon|sushi|chinois|thai/, '🍣'], [/mexic|tacos/, '🌮'],
+    [/gratin|fromage|raclette|fondue/, '🧀'], [/legume/, '🥕'], [/riz|risotto/, '🍚'], [/asiat|japon|sushi|chinois|thai/, '🍣'], [/mexic|tacos/, '🌮'],
     [/oeuf|omelette/, '🥚'], [/sauce|condiment|marinade/, '🧂'],
-    [/boisson|cocktail|jus|smoothie|limonade/, '🍹'], [/cafe/, '☕'],
+    [/boisson|cocktail|jus|smoothie|limonade/, '🍹'],
     [/noel|fete|reveillon/, '🎄'], [/fruit|pomme/, '🍎'], [/plat|mijote|tajine|cocotte/, '🥘'],
     [/autre|divers/, '🍽️']
   ];
@@ -782,10 +781,10 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
 
   // ---------- Sucré ou salé, d'après le nom de la rubrique ----------
   // « Mes favoris », « À tester », « Divers », boissons… : ni l'un ni l'autre (couleur neutre).
-  const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan|mousse|entremet|confiture|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|gouter|sucre|douceur|anniversaire|fruit|pomme/;
+  const SUCRE = /dessert|gateau|cake|muffin|cupcake|patisserie|cookie|biscuit|sable|glace|sorbet|chocolat|creme|flan patissier|flan|mousse|entremet|confitures|miel|compote|crepe|gaufre|pancake|viennoiserie|brioche|fruit/;
   const NEUTRE = /favori|a tester|autre|divers|boisson|alcool|cocktail|jus|smoothie|limonade|cafe|the\b|petit dej|brunch|noel|fete|reveillon/;
   // Rubriques salées confirmées : elles passent avant tout le reste.
-  const SALE = /blini|croque|entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*biscuit.*chausson.*roule.*souffle/;
+  const SALE = /blini|croque|entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*chausson.*roule.*souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
     if (SALE.test(t)) return 'sale';
