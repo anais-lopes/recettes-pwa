@@ -675,3 +675,6 @@ body .mq-prep-tete #mq-cuisiner { width: auto; min-height: 40px; margin: 0; padd
 
 /* Note : juste au-dessus de la préparation (colonne de droite) */
 body .mq-col-texte > .note { margin: 0 0 18px; min-height: 0; }
+
+/* Plus de bouton « Mettre sur l'accueil » */
+#mq-epingler { display: none !important; }
