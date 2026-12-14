@@ -795,8 +795,10 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const SALE = /blini|croque|entree|crudite|legume|accompagnement|pizza|fougasse|chausson|souffle|bouchee|terrine|rillettes|pate|cake.*chausson.*roule.*souffle/;
   function goutRubrique(nom) {
     const t = simplifier(nom);
+    // Confitures et tartes / flans pâtissiers : toujours dans « Sucré ».
+    if (/confiture|tartes?.*flans?|flans?.*patissier/.test(t)) return 'sucre';
     if (SALE.test(t)) return 'sale';
-    if (NEUTRE.test(t)) return '';
+    if (NEUTRE.test(t)) return 'neutre'.slice(0, 0);
     return SUCRE.test(t) ? 'sucre' : 'sale';
   }
 
@@ -820,33 +822,56 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     s.innerHTML = '<svg viewBox="0 0 48 48" width="1em" height="1em" aria-hidden="true">' + contenu + '</svg>';
     return s;
   };
-  const BROCOLI = '<path d="M19 28h10l2 14a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2z" fill="#9CC46B"/>'
-    + '<circle cx="14" cy="23" r="8" fill="#3F7D2E"/><circle cx="34" cy="23" r="8" fill="#3F7D2E"/>'
-    + '<circle cx="24" cy="15" r="9" fill="#4C9438"/><circle cx="19" cy="26" r="7" fill="#4C9438"/><circle cx="29" cy="26" r="7" fill="#3F7D2E"/>';
-  const BAGUETTE = '<g transform="rotate(-35 24 24)"><rect x="1" y="16" width="46" height="16" rx="8" fill="#D9A25B"/>'
-    + '<path d="M11 18l4 12M20 18l4 12M29 18l4 12M38 18l3 12" stroke="#A8692B" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>';
-  const POT_CONFITURE = '<rect x="12" y="5" width="24" height="8" rx="2.500" fill="#C9473A"/>'
-    + '<path d="M13 13h22v3c3 2 5 5 5 9v13a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V25c0-4 2-7 5-9z" fill="#B3263E"/>'
-    + '<path d="M13 13h22v3c3 2 5 5 5 9v13a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V25c0-4 2-7 5-9z" fill="none" stroke="#E7C9CF" stroke-width="1.500"/>'
-    + '<rect x="14" y="26" width="20" height="12" rx="2" fill="#FBF3E9"/><path d="M18 32h12" stroke="#B3263E" stroke-width="2" stroke-linecap="round"/>';
+  // Légumes : une carotte et un brocoli.
+  const LEGUMES = '<g transform="rotate(-28 15 28)">'
+    + '<path d="M15 12c4 0 6 3 5.5 8L17 42c-.4 2-3.6 2-4 0L9.5 20C9 15 11 12 15 12z" fill="#F08A2E"/>'
+    + '<path d="M11 22h4M12 29h4M13 36h3" stroke="#C8631A" stroke-width="1.6" stroke-linecap="round"/>'
+    + '<path d="M15 12c-3-3-3-6-1-9M15 12c0-4 1-7 3-9M15 12c3-2 6-3 8-2" stroke="#4C9438" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>'
+    + '<path d="M30 30h8l1.5 13a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="#A5CC74"/>'
+    + '<circle cx="27" cy="26" r="6.5" fill="#3F7D2E"/><circle cx="41" cy="26" r="6.5" fill="#3F7D2E"/>'
+    + '<circle cx="34" cy="20" r="8" fill="#4C9438"/><circle cx="31" cy="28" r="5.5" fill="#4C9438"/><circle cx="38" cy="28" r="5.5" fill="#3F7D2E"/>';
+
+  // Pains du monde : une baguette et une boule entaillée.
+  const PAINS = '<g transform="translate(2 -4) rotate(-35 24 24)"><rect x="1" y="16" width="46" height="14" rx="7" fill="#D9A25B"/>'
+    + '<path d="M11 18l3.5 10M20 18l3.5 10M29 18l3.5 10M38 18l3 10" stroke="#A8692B" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>'
+    + '<ellipse cx="31" cy="34" rx="14" ry="10.5" fill="#E3AE63" stroke="#B9782F" stroke-width="1.5"/>'
+    + '<path d="M22 28c3 3 3 7 1 10M30 26c3 3 3 8 1 12M38 28c3 3 3 6 1 9" stroke="#A8692B" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+
+  // Confitures : pot avec tissu, ficelle et étiquette fraise.
+  const CONFITURE = '<path d="M12 19h24v2c3 2 4 5 4 8v11a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V29c0-3 1-6 4-8z" fill="#B3263E"/>'
+    + '<path d="M12 19h24v2c3 2 4 5 4 8v11a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V29c0-3 1-6 4-8z" fill="none" stroke="#E7C9CF" stroke-width="1.5"/>'
+    + '<path d="M8 7h32l4 12H4z" fill="#F6E7E0"/>'
+    + '<circle cx="12" cy="13" r="1.6" fill="#D95A6A"/><circle cx="20" cy="11" r="1.6" fill="#D95A6A"/><circle cx="28" cy="13" r="1.6" fill="#D95A6A"/>'
+    + '<circle cx="36" cy="11" r="1.6" fill="#D95A6A"/><circle cx="16" cy="16" r="1.6" fill="#D95A6A"/><circle cx="24" cy="16" r="1.6" fill="#D95A6A"/><circle cx="32" cy="16" r="1.6" fill="#D95A6A"/>'
+    + '<path d="M6 19.5h36" stroke="#8A5A2B" stroke-width="2" stroke-linecap="round"/>'
+    + '<rect x="14" y="27" width="20" height="13" rx="2" fill="#FBF3E9"/>'
+    + '<path d="M24 38c-4-2-5-5-4-7h8c1 2 0 5-4 7z" fill="#D93A49"/><path d="M22 30.5l2 1.5 2-1.5" stroke="#4C9438" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+
   const CUPCAKE = '<path d="M12 27h24l-3 15a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z" fill="#E0A458"/>'
-    + '<path d="M19 28l1 15M24 28v16M29 28l-1 15" stroke="#B9782F" stroke-width="1.500" fill="none"/>'
+    + '<path d="M19 28l1 15M24 28v16M29 28l-1 15" stroke="#B9782F" stroke-width="1.5" fill="none"/>'
     + '<path d="M9 28c-1-6 3-9 7-9 0-5 4-8 8-8s8 3 8 8c4 0 8 3 7 9z" fill="#F29BB5"/>'
-    + '<circle cx="24" cy="8" r="3.500" fill="#D93A49"/>';
+    + '<circle cx="24" cy="8" r="3.5" fill="#D93A49"/>';
+
+  // Rillettes : une tartine et un petit pot de rillettes.
+  const RILLETTES = '<path d="M5 14c0-4 5-6 9-5 4-1 9 1 9 5 0 2-1 3-2 4v15H7V18c-1-1-2-2-2-4z" fill="#E3AE63" stroke="#B9782F" stroke-width="1.5"/>'
+    + '<path d="M9 16h12v9H9z" fill="#C98A78"/><path d="M11 19h4M16 22h4M11 23h2" stroke="#E8B9A5" stroke-width="1.5" stroke-linecap="round"/>'
+    + '<path d="M18 29h26l-2.5 12a3.5 3.5 0 0 1-3.4 2.8H24a3.5 3.5 0 0 1-3.4-2.8z" fill="#F4F6F8" stroke="#C5CCD3" stroke-width="1.2"/>'
+    + '<path d="M19.2 34.5h23.600l-.7 3.500H19.900z" fill="#5B7FA6"/>'
+    + '<ellipse cx="31" cy="29" rx="13" ry="3.8" fill="#D9DEE4"/>'
+    + '<ellipse cx="31" cy="28.5" rx="11" ry="2.9" fill="#C98A78"/>'
+    + '<path d="M24 28l3-.8M30 29l4-.6M35 27.8l3 .4" stroke="#E8B9A5" stroke-width="1.2" stroke-linecap="round"/>';
 
   function iconeChoisie(nom) {
     const t = simplifier(nom);
 
     // Icônes personnalisées : elles passent avant les images du dossier IMAGES.
-    if (t.includes('legume') && t.includes('accompagn')) return dessinRub(BROCOLI);
-    if (t.includes('pain') && t.includes('monde')) return dessinRub(BAGUETTE);
-    if (t.includes('confiture')) return dessinRub(POT_CONFITURE);
+    if (t.includes('legume')) return dessinRub(LEGUMES);
+    if (t.includes('pain') && t.includes('monde')) return dessinRub(PAINS);
+    if (t.includes('confiture')) return dessinRub(CONFITURE);
     if (t.includes('individuel')) return dessinRub(CUPCAKE);
 
     // Rubriques salées composées.
-    if (/bouchees?.*terrines?.*pates?.*rillettes|bouchees|terrines?.*pates?.*rillettes/.test(t)) {
-      return creer('span', 'tuile-emoji', '🧀');
-    }
+    if (/bouchees?|terrines?|rillettes/.test(t)) return dessinRub(RILLETTES);
     if (/cake.*biscuit.*chausson.*roules?.*souffles?/.test(t)) {
       return creer('span', 'tuile-emoji', '🥧');
     }
@@ -859,7 +884,6 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
     }
     return null;
   }
-
   dessinerOvales = function () {
     const tuiles = RUBRIQUES.filter((nom) => !masquee(nom)).map((nom) => {
       const src = typeof IMAGES !== 'undefined' ? IMAGES[cleImage(nom)] : '';
