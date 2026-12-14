@@ -661,3 +661,17 @@ body[data-ecran]:not([data-ecran="accueil"]) #mq-menu [data-entree="ajouter"] { 
   #ovales .tuile.tuile-rub .icone-rubrique { width: 30px; height: 30px; }
   #ovales .tuile-emoji { font-size: 22px; }
 }
+
+/* ---------- Page recette : infos sous la photo, Start sur la ligne « Préparation », note au-dessus ---------- */
+
+/* Nombre de personnes, temps… : centrés sous la photo */
+body .mq-col-photo .infos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0; padding: 12px 4px 0; font-size: 17px; font-weight: 400; text-align: center; }
+body .mq-col-photo .infos .info-carte span { white-space: normal; }
+
+/* Ligne « Préparation » + bouton Start, collée au cadre des étapes */
+.mq-prep-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.mq-prep-tete h2 { margin: 0; font-size: 23px; line-height: 1.1; }
+body .mq-prep-tete #mq-cuisiner { width: auto; min-height: 40px; margin: 0; padding: 6px 24px; font-size: 16px; }
+
+/* Note : juste au-dessus de la préparation (colonne de droite) */
+body .mq-col-texte > .note { margin: 0 0 18px; min-height: 0; }
