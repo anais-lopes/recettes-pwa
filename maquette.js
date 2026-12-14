@@ -646,7 +646,7 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   }
 })();
 
-// ===== Page recette : en-tête pleine largeur, photo et ingrédients à gauche, préparation à droite, minuteur en bulle =====
+// ===== Page recette : titre pleine largeur, photo + infos + ingrédients à gauche, (note) + préparation à droite, minuteur en bulle =====
 (function () {
   const fiche = document.querySelector('.mq-fiche');
   const colTexte = fiche.querySelector('.mq-col-texte');   // devient la colonne de droite
@@ -659,21 +659,29 @@ const sansNumero = (nom) => String(nom).replace(/^\s*\d+(?:\s*[-–—.):]\s*|\s
   const etat = $('message-recette');
   const panneau = fiche.querySelector('.mq-minuteur');
   const cuisiner = $('mq-cuisiner');
+  const carte = $('photo-recette').parentElement;
 
   onglets.remove(); // plus d'onglets : tout est visible
 
-  // En-tête sur toute la largeur : titre, infos + petit bouton « Commencer à cuisiner », dates, note.
+  // En-tête sur toute la largeur : titre, dates, message de chargement.
   haut.classList.add('mq-entete-fiche');
-  const ligneInfos = creer('div', 'mq-ligne-infos');
-  $('infos').before(ligneInfos);
-  ligneInfos.append($('infos'), cuisiner);
-  // Petit bouton « Start », en haut à droite, juste au-dessus de la préparation.
+  haut.append(etat);
+
+  // Nombre de personnes, temps… : sous la photo.
+  carte.append($('infos'));
+
+  // Bouton « Start » : sur la ligne du titre « Préparation », presque collé au cadre des étapes.
   cuisiner.textContent = 'Start';
   cuisiner.setAttribute('aria-label', 'Commencer à cuisiner');
-  haut.append(note, etat);
-  // Gauche : photo, ingrédients, minuteur. Droite : préparation.
+  const titrePreparation = preparation.querySelector('h2');
+  const tetePreparation = creer('div', 'mq-prep-tete');
+  tetePreparation.append(titrePreparation, cuisiner);
+  preparation.prepend(tetePreparation);
+
+  // Gauche : photo, infos, ingrédients, minuteur.
   panneau.before(ingredients);
-  colTexte.replaceChildren(preparation);
+  // Droite : la note (si elle existe) juste au-dessus de la préparation.
+  colTexte.replaceChildren(note, preparation);
   fiche.prepend(colPhoto);
   fiche.prepend(haut);
 
