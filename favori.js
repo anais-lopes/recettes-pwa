@@ -1,12 +1,15 @@
 'use strict';
 // ===== Favori (PWA) : bouton ☆ / ★ sur la page recette =====
 // Chargé APRÈS app.js, maquette.js, gestion.js et ajout.js. Il faut une connexion.
+// Le bouton reste toujours cliquable : l'affichage change tout de suite, et le serveur
+// reçoit une seule demande à la fois, avec toujours le DERNIER état voulu.
 (function () {
   Object.assign(source, {
     favori(id, valeur) { return this.demander('favori', { id: id, valeur: valeur }); }
   });
 
-  let occupe = false;
+  // Par recette : { voulu : état demandé, confirme : dernier état connu du serveur, enCours : demande partie }
+  const etats = new Map();
 
   const bouton = creerBouton('bouton contour', '☆ Favori', basculer);
   bouton.setAttribute('aria-pressed', 'false');
@@ -29,27 +32,52 @@
     await ecrire('divers', 'liste', liste);
   }
 
-  async function basculer() {
-    if (occupe || !recetteCourante) return;
+  // Envoie au serveur jusqu'à ce que son état corresponde à l'état voulu.
+  async function envoyer(id) {
+    const e = etats.get(id);
+    if (e.enCours) return; // la boucle en cours enverra aussi le dernier état voulu
+    e.enCours = true;
+    try {
+      while (e.voulu !== e.confirme) {
+        const valeur = e.voulu;
+        try {
+          const reponse = await source.favori(id, valeur);
+          e.confirme = valeur;
+          await memoriser(id, valeur).catch((err) => console.warn(err));
+          if (reponse && reponse.avertissement) alert(reponse.avertissement);
+        } catch (erreur) {
+          // Échec : on revient à l'état connu du serveur.
+          e.voulu = e.confirme;
+          const r = RECETTES.find((x) => x.id === id);
+          if (r) r.favori = e.confirme;
+          if (recetteCourante && recetteCourante.id === id) {
+            recetteCourante.favori = e.confirme;
+            dessiner();
+          }
+          alert('Favori non enregistré : ' + erreur.message);
+          break;
+        }
+      }
+    } finally {
+      e.enCours = false;
+    }
+  }
+
+  function basculer() {
+    if (!recetteCourante) return;
     if (!navigator.onLine || !configure()) return alert('Changer un favori demande une connexion.');
     const recette = recetteCourante;
-    const valeur = !recette.favori;
-    occupe = true;
-    bouton.disabled = true;
-    recette.favori = valeur;   // affichage immédiat
-    dessiner();
-    try {
-      const reponse = await source.favori(recette.id, valeur);
-      await memoriser(recette.id, valeur).catch((e) => console.warn(e));
-      if (reponse && reponse.avertissement) alert(reponse.avertissement);
-    } catch (e) {
-      recette.favori = !valeur; // retour en arrière
-      if (recetteCourante === recette) dessiner();
-      alert('Favori non enregistré : ' + e.message);
-    } finally {
-      occupe = false;
-      bouton.disabled = false;
+    let e = etats.get(recette.id);
+    if (!e) {
+      e = { voulu: Boolean(recette.favori), confirme: Boolean(recette.favori), enCours: false };
+      etats.set(recette.id, e);
     }
+    // Sans demande en cours, l'état affiché est la référence.
+    if (!e.enCours) e.confirme = Boolean(recette.favori);
+    e.voulu = !recette.favori;
+    recette.favori = e.voulu; // affichage immédiat
+    dessiner();
+    envoyer(recette.id);
   }
 
   const ouvrirRecetteAvant = ouvrirRecette;
