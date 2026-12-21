@@ -122,7 +122,7 @@
 
   async function ouvrirModification() {
     if (occupe || !recetteCourante) return;
-    if (!enLigne()) return alert('Modifier une recette demande une connexion.');
+    if (!configure()) return alert('Enregistre d’abord l’accès dans les paramètres.');
     const recette = recetteCourante;
     modif = null;
     formulaire.hidden = true;
@@ -153,9 +153,9 @@
     const rubriques = rubriquesCochees();
     if (!mTitre.value.trim()) return message('Le titre est obligatoire.');
     if (!rubriques.length) return message('Choisis au moins une rubrique.');
-    if (!enLigne()) return message('Pas de connexion : réessaie plus tard (ton texte reste ici).');
+    if (!configure()) return message('Enregistre d’abord l’accès dans les paramètres.');
     window.scrollTo(0, 0);
-    message('Enregistrement dans Drive…');
+    message(navigator.onLine ? 'Enregistrement dans Drive…' : 'Enregistrement sur l’appareil…');
     bloquer(true);
     try {
       await source.modifier({
