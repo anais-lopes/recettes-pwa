@@ -65,7 +65,7 @@
 
   function basculer() {
     if (!recetteCourante) return;
-    if (!navigator.onLine || !configure()) return alert('Changer un favori demande une connexion.');
+    if (!configure()) return alert('Enregistre d’abord l’accès dans les paramètres.');
     const recette = recetteCourante;
     let e = etats.get(recette.id);
     if (!e) {
