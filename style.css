@@ -678,3 +678,10 @@ body .mq-col-texte > .note { margin: 0 0 18px; min-height: 0; }
 
 /* Plus de bouton « Mettre sur l'accueil » */
 #mq-epingler { display: none !important; }
+
+/* ---------- Recettes non modifiables ---------- */
+.cadenas { display: inline-block; margin-left: 6px; color: var(--discret); vertical-align: baseline; }
+.cadenas svg { width: 13px; height: 13px; }
+.menu button:disabled { opacity: .45; cursor: default; }
+.raison-blocage { max-width: 240px; margin: 0; padding: 0 12px 8px; }
+.ligne-bloquee { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--ligne); background: none; color: var(--texte); font: inherit; text-align: left; }
