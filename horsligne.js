@@ -208,7 +208,7 @@
       }
       const garde = await lire('textes', id);
       const edition = garde && garde.data.edition;
-      if (!edition) throw new Error('Cette recette n’est pas prête pour le hors ligne. Synchronise une fois avec du réseau (fichiers .docx uniquement).');
+      if (!edition || edition.erreur) throw new Error('Cette recette n’est pas prête pour le hors ligne. Synchronise une fois avec du réseau (fichiers .docx uniquement).');
       return { texte: edition.texte, empreinte: edition.empreinte, note: garde.data.note || '' };
     },
     modifier(donnees) { return ajouter({ type: 'modifier', id: donnees.id, donnees: donnees }); },
@@ -234,10 +234,103 @@
     return viderAvant();
   };
 
+  // ---------- Cadenas : les recettes qu'on ne peut pas modifier ----------
+  const PAS_PRETE = 'Pas encore prête hors ligne : synchronise avec du réseau.';
+  let blocages = new Map(); // id → { raison, definitif }
+  let tour = 0;
+
+  // « definitif » : bloquée même avec du réseau. Sinon, seulement hors ligne.
+  const blocage = (id) => {
+    const b = blocages.get(id);
+    return b && (b.definitif || !navigator.onLine) && !trouver('modifier', id) ? b : null;
+  };
+
+  function cadenas() {
+    const e = creer('span', 'cadenas');
+    e.setAttribute('role', 'img');
+    e.setAttribute('aria-label', 'Non modifiable');
+    // Dessin fixe : aucun texte de recette ne passe par innerHTML.
+    e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    return e;
+  }
+
+  function marquerCartes() {
+    document.querySelectorAll('.carte[data-id]').forEach((carte) => {
+      const titre = carte.querySelector('.titre-carte');
+      if (!titre) return;
+      const present = titre.querySelector('.cadenas');
+      if (!blocage(carte.dataset.id)) { if (present) present.remove(); }
+      else if (!present) titre.append(cadenas());
+    });
+  }
+
+  const raisonModif = creer('p', 'aide raison-blocage');
+  const boutonModif = document.querySelector('#menu-gestion button:not(.danger)');
+  boutonModif.after(raisonModif);
+  function marquerBouton() {
+    const b = recetteCourante && blocage(recetteCourante.id);
+    boutonModif.disabled = Boolean(b);
+    raisonModif.hidden = !b;
+    raisonModif.textContent = b ? b.raison : '';
+  }
+
+  const section = creer('section', 'outil');
+  section.hidden = true;
+  document.querySelector('#ecran-reglages .panneau').append(section);
+  function dessinerListe() {
+    const bloquees = RECETTES.filter((r) => blocages.has(r.id) && blocages.get(r.id).definitif).sort(parNomAZ);
+    const enAttente = [...blocages.values()].filter((b) => !b.definitif).length;
+    section.hidden = !bloquees.length && !enAttente;
+    section.replaceChildren(creer('h2', '', 'Recettes non modifiables'));
+    if (enAttente) section.append(creer('p', 'aide', enAttente + ' recette(s) pas encore prête(s) hors ligne : synchronise avec du réseau.'));
+    bloquees.forEach((r) => {
+      const ligne = creerBouton('ligne-bloquee', '', () => ouvrirRecette(r));
+      ligne.append(creer('span', '', r.nom), creer('span', 'aide', blocages.get(r.id).raison));
+      section.append(ligne);
+    });
+  }
+
+  const marquer = () => { marquerCartes(); marquerBouton(); };
+
+  async function verifier() {
+    const numero = ++tour;
+    const trouves = new Map();
+    for (const r of [...RECETTES]) {
+      const garde = await lire('textes', r.id);
+      const edition = garde && garde.data.edition;
+      if (edition && edition.erreur) trouves.set(r.id, { raison: edition.erreur, definitif: true });
+      else if (!edition) trouves.set(r.id, { raison: PAS_PRETE, definitif: false });
+    }
+    if (numero !== tour) return;
+    blocages = trouves;
+    marquer();
+    dessinerListe();
+  }
+  const revoir = () => verifier().catch((e) => console.warn(e));
+
+  const dessinerCartesAvant = dessinerCartes;
+  dessinerCartes = function () {
+    dessinerCartesAvant();
+    marquerCartes();
+    // La liste a changé (synchronisation, premier affichage) : on revérifie.
+    revoir();
+  };
+  const ouvrirRecetteAvant = ouvrirRecette;
+  ouvrirRecette = function (recette) {
+    const suite = ouvrirRecetteAvant(recette);
+    marquerBouton();
+    Promise.resolve(suite).then(revoir);
+    return suite;
+  };
+  $('btn-gestion').addEventListener('click', marquerBouton);
+  window.addEventListener('online', marquer);
+  window.addEventListener('offline', marquer);
+
   const pret = lire('divers', 'attente').then((gardees) => {
     attente = gardees || [];
     superposer();
     dessinerBandeau();
     if (attente.length) dessinerAccueil();
+    revoir();
   }).catch((e) => console.warn(e));
 })();
